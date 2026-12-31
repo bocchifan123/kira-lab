@@ -1,0 +1,386 @@
+{
+  "brand": {
+    "name": "KIRA LAB",
+    "shortName": "Kira OS",
+    "tagline": "Micro-soudure, Rebillage BGA, Récupération de données & Modding Consoles Rétro/Modernes",
+    "jpSlogan": "光る未来",
+    "copyrightYear": 2026
+  },
+  "location": {
+    "short": "Île-de-France (77) & France entière",
+    "full": "Île-de-France (77) et envois postaux France entière",
+    "region": "Île-de-France, France",
+    "shippingNote": "Dépôt sur rendez-vous en Île-de-France (77) ou colis suivi assuré depuis toute la France."
+  },
+  "contact": {
+    "email": "contact@kira-lab.example",
+    "responseDelay": "Réponse sous 24h ouvrées",
+    "quoteNote": "Devis clair avant toute intervention",
+    "statusLabel": "Atelier ouvert"
+  },
+  "social": {
+    "instagram": "https://www.instagram.com/kira.lab.demo/",
+    "instagramHandle": "@kira.lab.demo"
+  },
+  "legal": {
+    "entityName": "KIRA LAB",
+    "status": "Micro-entreprise - SIRET XXXXXXXXXXXXXX",
+    "siret": "XXXXXXXXXXXXXX",
+    "publicationDirector": "Responsable KIRA LAB",
+    "address": "Île-de-France (77), France (adresse complète communiquée sur devis / facture)",
+    "host": {
+      "name": "Vercel Inc.",
+      "address": "440 N Barranca Ave #4133, Covina, CA 91723, États-Unis",
+      "website": "https://vercel.com"
+    },
+    "retentionYears": 3,
+    "lastUpdated": "31 décembre 2026"
+  },
+  "navItems": [
+    { "id": "accueil", "label": "Accueil", "href": "#accueil" },
+    { "id": "services", "label": "Services", "href": "#services" },
+    { "id": "process", "label": "Process", "href": "#process" },
+    { "id": "galerie", "label": "Galerie", "href": "#galerie" },
+    { "id": "contact", "label": "Contact", "href": "#contact" }
+  ],
+  "hero": {
+    "topBadge": "Devis clair avant soudure",
+    "workshopBadge": "Atelier indépendant",
+    "subtitle": "Micro-soudure, Rebillage BGA, Récupération de données & Modding Consoles Rétro / Modernes.",
+    "descriptionPrefix": "Intervention chirurgicale sur cartes mères, consoles et appareils déclarés HS. Travail sous microscope trinoculaire en",
+    "ctaPrimary": "Demander un devis express",
+    "ctaSecondary": "Explorer les services",
+    "statusLine": "Île-de-France (77) & Colis France • Devis gratuit",
+    "statusDelay": "< 24h",
+    "statusShipping": "Assuré",
+    "statusDragHint": "Glissable sur le bureau ✦",
+    "virusTitle": "Mini-diagnostic rapide",
+    "virusSubtitle": "Promis, c'est juste un poisson-clown et 4 questions fun.",
+    "virusButton": "Ouvrir Fish.exe"
+  },
+  "sections": {
+    "services": {
+      "badge": "Services_Lab.exe",
+      "badgeJp": "サービス一覧",
+      "title": "Expertises micro-électroniques & modding",
+      "subtitle": "Sélectionnez un module pour consulter les interventions couvertes, les appareils pris en charge et les délais indicatifs."
+    },
+    "process": {
+      "badge": "Process_4Steps.exe",
+      "badgeJp": "修理の流れ",
+      "title": "Une prise en charge simple, en 4 étapes",
+      "subtitle": "Du premier diagnostic au colis retour assuré, vous gardez une visibilité totale avant toute intervention payante."
+    },
+    "gallery": {
+      "badge": "Projets_Labo.folder",
+      "badgeJp": "製作実績",
+      "title": "Exemples d'interventions atelier",
+      "subtitle": "Cliquez sur une fiche pour consulter le détail complet : panne initiale, intervention réalisée et résultat vérifié.",
+      "footnote": "Visuels schématiques vectoriels — emplacements prêts à accueillir vos photos microscope et consoles moddées."
+    },
+    "contact": {
+      "badge": "Contact_Express.exe",
+      "badgeJp": "お問い合わせ",
+      "title": "Contactez-nous !",
+      "subtitle": "Expliquez votre panne ou votre projet de modding : réponse claire et devis gratuit sous 24h ouvrées.",
+      "rgpdTitle": "Données protégées (RGPD)",
+      "rgpdNote": "Vos informations servent uniquement à établir votre diagnostic et ne sont jamais revendues ni transmises à des tiers publicitaires.",
+      "modalTitle": "Parlez-nous de votre appareil",
+      "modalSubtitle": "Réponse claire et estimation sous 24h ouvrées. Dépôt en Île-de-France (77) ou colis suivi France entière."
+    },
+    "footer": {
+      "privacyNote": "Polices auto-hébergées • Zéro traceur publicitaire"
+    }
+  },
+  "trustBadges": [
+    {
+      "title": "Microscope trinoculaire",
+      "subtitle": "Précision CMS jusqu'au 01005"
+    },
+    {
+      "title": "Garantie atelier",
+      "subtitle": "Réparations testées sous charge"
+    },
+    {
+      "title": "Colis France & 77",
+      "subtitle": "Dépôt local ou envoi assuré"
+    }
+  ],
+  "services": [
+    {
+      "id": "micro-soudure",
+      "exeName": "Micro_Soudure.exe",
+      "title": "Micro-soudure de précision",
+      "category": "Micro-soudure",
+      "jpAccent": "マイクロはんだ付け",
+      "shortDesc": "Cartes mères, HDMI/USB-C, pistes arrachées, désoxydation ultrasons.",
+      "leadText": "Intervention chirurgicale sur cartes mères endommagées lorsque le constructeur propose un remplacement complet. Travail systématique sous microscope trinoculaire avec flux sans nettoyage et alliages adaptés.",
+      "turnaround": "2 à 5 jours ouvrés",
+      "warranty": "Garantie 6 mois pièces & main-d'œuvre",
+      "accentColor": "sky",
+      "capabilities": [
+        "Réparation de cartes mères PC portables, MacBook, smartphones et consoles de salon/portables",
+        "Remplacement de ports HDMI, USB-C, prises charge et connecteurs batterie/nappe FPC",
+        "Reconstruction de pistes et pastilles arrachées (jumper cuivre émaillé & vernis UV)",
+        "Pose et remplacement de composants SMD/CMS miniatures jusqu'aux formats 0201 / 01005",
+        "Diagnostic de courts-circuits à la caméra thermique et injection de courant contrôlée",
+        "Désoxydation complète par bain ultrasons après dégât liquide"
+      ],
+      "devices": [
+        "PS5 / PS4 / Xbox Series",
+        "Nintendo Switch / OLED",
+        "MacBook & PC portables",
+        "iPhone & Android",
+        "Cartes industrielles / audio"
+      ]
+    },
+    {
+      "id": "bga-rework",
+      "exeName": "BGA_Rework.exe",
+      "title": "Rebillage & Station BGA",
+      "category": "Rebillage & BGA",
+      "jpAccent": "BGAリボール",
+      "shortDesc": "GPU, CPU, APU, VRAM et Southbridge sur profil thermique contrôlé.",
+      "leadText": "Dépose, nettoyage des pads, rebillage au pochoir inox dédié et repose de puces critiques sur station infrarouge / air chaud pilotée par courbes thermiques précises.",
+      "turnaround": "3 à 7 jours ouvrés",
+      "warranty": "Garantie 6 mois (hors choc thermique/oxydation ultérieure)",
+      "accentColor": "lilac",
+      "capabilities": [
+        "Rebillage complet de puces GPU, CPU, APU et chipsets graphiques",
+        "Remplacement de puces VRAM défectueuses (artefacts écran, crash 3D)",
+        "Rework de Southbridge, contrôleurs audio, PMIC et puces d'encodage HDMI",
+        "Préchauffage homogène de la carte mère pour limiter tout stress mécanique du PCB",
+        "Nettoyage micrométrique des grilles de billes avant repose avec billes étain-plomb ou sans plomb",
+        "Validation finale par stress-test thermique et graphique prolongé"
+      ],
+      "devices": [
+        "Cartes graphiques (GPU)",
+        "PS5 / PS4 / Xbox Series",
+        "MacBook / PC Gamer",
+        "Cartes mères serveur/station"
+      ]
+    },
+    {
+      "id": "data-recovery",
+      "exeName": "Data_Recovery.exe",
+      "title": "Récupération de données",
+      "category": "Récupération de données",
+      "jpAccent": "データ復旧",
+      "shortDesc": "Appareils déclarés HS, oxydés ou écrasés, swap CPU/NAND, SSD/HDD.",
+      "leadText": "Sauvetage prioritaire de vos photos, projets et fichiers critiques sur des appareils refusés en boutique classique. Objectif : faire redémarrer suffisamment le circuit ou lire la mémoire en direct pour extraire vos données.",
+      "turnaround": "3 à 10 jours ouvrés",
+      "warranty": "Confidentialité stricte — zéro copie conservée après restitution",
+      "accentColor": "mint",
+      "capabilities": [
+        "Extraction de données sur smartphones oxydés, écrasés ou ne s'allumant plus",
+        "Réparation temporaire ou définitive de cartes mères en court-circuit",
+        "Transfert de composants critiques (swap CPU / NAND / EEPROM) sur carte mère donneuse",
+        "Récupération logique et matérielle sur SSD NVMe/SATA, disques durs HDD et cartes SD/microSD",
+        "Remise en état de clés USB cassées (pistes/connecteur arrachés)",
+        "Restitution sur support neuf ou lien chiffré temporaire selon le volume"
+      ],
+      "devices": [
+        "iPhone & Android HS",
+        "MacBook / PC portables",
+        "SSD NVMe / SATA & HDD",
+        "Clés USB & Cartes mémoire"
+      ]
+    },
+    {
+      "id": "console-mod",
+      "exeName": "Console_Mod.exe",
+      "title": "Modding Consoles Rétro & Modernes",
+      "category": "Modding Console",
+      "jpAccent": "レトロ改造",
+      "shortDesc": "Écrans IPS/OLED, HDMI, ODE, recapping, Hall Effect & métal liquide.",
+      "leadText": "Sublimez et pérennisez vos consoles cultes ou optimisez vos machines actuelles. Installations propres, réversibles quand c'est pertinent, avec composants neufs sélectionnés pour leur fiabilité.",
+      "turnaround": "2 à 7 jours ouvrés",
+      "warranty": "Garantie 6 mois sur le montage et la maintenance",
+      "accentColor": "sakura",
+      "capabilities": [
+        "Soudure soignée sous microscope, routage interne propre et isolation Kapton systématique",
+        "Sélection de composants fiables (condensateurs japonais Nichicon/Rubycon, nappes qualité OEM)",
+        "Test complet son, image, contrôles, température et autonomie avant expédition"
+      ],
+      "subSections": [
+        {
+          "label": "Consoles Rétro (8-bit à 128-bit)",
+          "badge": "RETRO",
+          "items": [
+            "Installation d'écrans IPS / OLED rétroéclairés (Game Boy, GBA, Game Boy Color, Game Gear)",
+            "Mods HDMI numériques natifs pour une image nette sans latence sur écrans modernes",
+            "Pose d'ODE (Optical Drive Emulators) : Dreamcast, PlayStation 1, Sega Saturn, GameCube",
+            "Recapping complet (remplacement de tous les condensateurs électrolytiques fatigués)",
+            "Montage de coques translucides Y2K, boutons custom, batteries USB-C rechargeables"
+          ]
+        },
+        {
+          "label": "Consoles Modernes & Manettes",
+          "badge": "NEXT-GEN",
+          "items": [
+            "Remplacement par joysticks à effet Hall magnétiques anti-drift (DualSense, Switch, Xbox)",
+            "Personnalisation esthétique : coques custom, kits LED et boutons mécaniques/tactiles",
+            "Maintenance thermique complète : renouvellement métal liquide PS5, pâte haute performance",
+            "Dépoussiérage intégral radiateur/ventilateur & installations techniques sur mesure"
+          ]
+        }
+      ],
+      "devices": [
+        "Game Boy / GBC / GBA / Game Gear",
+        "Dreamcast / Saturn / PS1 / GameCube",
+        "PS5 / DualSense / Switch / Xbox",
+        "Steam Deck & consoles portables"
+      ]
+    }
+  ],
+  "processSteps": [
+    {
+      "step": 1,
+      "code": "STEP_01",
+      "title": "Diagnostic & Devis",
+      "summary": "Via le formulaire rapide",
+      "detail": "Décrivez votre appareil et les symptômes en moins d'une minute. Vous recevez une première analyse technique et une estimation transparente sous 24h ouvrées.",
+      "progress": 25,
+      "jpAccent": "診断"
+    },
+    {
+      "step": 2,
+      "code": "STEP_02",
+      "title": "Dépôt ou Envoi postal assuré",
+      "summary": "Île-de-France (77) ou Colis France",
+      "detail": "Déposez votre machine sur rendez-vous en Île-de-France (77) ou expédiez-la par colis suivi/assuré grâce à nos conseils d'emballage anti-choc.",
+      "progress": 50,
+      "jpAccent": "発送"
+    },
+    {
+      "step": 3,
+      "code": "STEP_03",
+      "title": "Intervention sous microscope",
+      "summary": "Micro-électronique haute précision",
+      "detail": "Confirmation finale du tarif avant soudure. Réparation ou modding effectué sous microscope trinoculaire avec consommables professionnels.",
+      "progress": 75,
+      "jpAccent": "修理"
+    },
+    {
+      "step": 4,
+      "code": "STEP_04",
+      "title": "Tests & Retour garanti",
+      "summary": "Contrôle qualité complet",
+      "detail": "Stress-tests thermiques, vérification complète des connecteurs et fonctions, puis restitution en main propre ou renvoi suivi sécurisé avec garantie atelier.",
+      "progress": 100,
+      "jpAccent": "完了"
+    }
+  ],
+  "galleryProjects": [
+    {
+      "id": "ps5-hdmi-trace",
+      "title": "Port HDMI PS5 & reconstruction de pistes",
+      "code": "LAB_001.raw",
+      "category": "Micro-soudure",
+      "device": "PlayStation 5 (EDM-010)",
+      "turnaround": "48h ouvrées",
+      "visualType": "ps5-hdmi",
+      "accent": "sky",
+      "fault": "Console tombée câble branché : port HDMI arraché avec 4 pastilles cuivre soulevées et filtre ESD en court-circuit. Écran noir total.",
+      "intervention": "Dépose à l'air chaud contrôlé, reconstruction de 4 pistes au fil émaillé 0.02 mm fixées au vernis UV, pose d'un port HDMI renforcé et remplacement du filtre EMI.",
+      "result": "Signal vidéo 4K / 120 Hz HDR restauré sans coupure. Contrôle mécanique renforcé à la soudure sur les pattes de maintien.",
+      "specs": ["Format CMS 0201", "Vernis UV isolant", "Test 4K120 HDR OK"]
+    },
+    {
+      "id": "gpu-vram-bga",
+      "title": "Rebillage puces VRAM & profil BGA",
+      "code": "LAB_002.raw",
+      "category": "BGA",
+      "device": "Carte graphique RTX série 30",
+      "turnaround": "5 jours ouvrés",
+      "visualType": "bga-stencil",
+      "accent": "lilac",
+      "fault": "Artefacts graphiques verts dès le BIOS et erreur de pilote sous charge 3D après surchauffe prolongée.",
+      "intervention": "Diagnostic mémoire par banc de test, dépose des deux puces GDDR6 en cause sur station infrarouge, nettoyage des pads, rebillage au pochoir inox et repose calibrée.",
+      "result": "Stabilité retrouvée sous stress-test continu de 4h (températures réduites après changement de pads thermiques).",
+      "specs": ["Station IR multi-zones", "Pochoir inox dédié", "Stress-test 4h OK"]
+    },
+    {
+      "id": "iphone-nand-swap",
+      "title": "Récupération photo sur carte mère oxydée",
+      "code": "LAB_003.raw",
+      "category": "Data Recovery",
+      "device": "Smartphone premium (dégât eau de mer)",
+      "turnaround": "6 jours ouvrés",
+      "visualType": "nand-swap",
+      "accent": "mint",
+      "fault": "Téléphone tombé dans l'eau salée, refusé par deux boutiques. Court-circuit massif sur la ligne principale VDD_MAIN et piste NAND corrodée.",
+      "intervention": "Désoxydation ultrasons, isolement de la fuite à la caméra thermique, dépose du sandwich carte mère et transfert sécurisé des puces critiques sur carte donneuse saine.",
+      "result": "Démarrage stabilisé permettant la sauvegarde intégrale de 84 Go de photos et contacts familiaux.",
+      "specs": ["Bain ultrasons", "Swap critique", "84 Go récupérés"]
+    },
+    {
+      "id": "gba-ips-sakura",
+      "title": "Game Boy Advance IPS & Coque Sakura",
+      "code": "LAB_004.raw",
+      "category": "Modding",
+      "device": "Nintendo Game Boy Advance (AGB-001)",
+      "turnaround": "3 jours ouvrés",
+      "visualType": "gba-ips",
+      "accent": "sakura",
+      "fault": "Écran d'origine sombre et rayé, interrupteur d'alimentation oxydé provoquant des redémarrages aléatoires et coque jaunie.",
+      "intervention": "Nettoyage complet de la carte mère et de l'interrupteur Power, recapping audio, montage d'un écran IPS laminé avec réglage tactile, coque translucide rose Y2K et module batterie USB-C.",
+      "result": "Affichage ultra-lumineux haute netteté, audio cristallin sans souffle et autonomie modernisée.",
+      "specs": ["Écran IPS laminé", "Recap audio", "Batterie USB-C"]
+    },
+    {
+      "id": "macbook-usb-c",
+      "title": "Réparation alimentation USB-C & 01005",
+      "code": "LAB_005.raw",
+      "category": "Micro-soudure",
+      "device": "Ultrabook / MacBook Pro",
+      "turnaround": "4 jours ouvrés",
+      "visualType": "microscope-trace",
+      "accent": "sky",
+      "fault": "Bloqué en 5V / 0.02A sur tous les ports USB-C : l'ordinateur ne charge plus et ne démarre pas malgré un chargeur neuf.",
+      "intervention": "Mesures en mode diode sur le rail PPBUS, remplacement du contrôleur USB-C défectueux et de trois condensateurs CMS en court-circuit sous microscope.",
+      "result": "Négociation 20V immédiate, charge batterie fonctionnelle à 100 % et aucune donnée perdue sur le SSD interne.",
+      "specs": ["Contrôleur CD32xx", "Rail PPBUS restauré", "Données préservées"]
+    },
+    {
+      "id": "dreamcast-ode",
+      "title": "Restauration Dreamcast : ODE + Recapping",
+      "code": "LAB_006.raw",
+      "category": "Modding",
+      "device": "Sega Dreamcast (VA1)",
+      "turnaround": "4 jours ouvrés",
+      "visualType": "dreamcast-ode",
+      "accent": "sakura",
+      "fault": "Lecteur GD-ROM fatigant ne lisant plus certains jeux et pile interne de sauvegarde horloge soudée et déchargée.",
+      "intervention": "Installation d'un émulateur de lecteur optique (ODE) silencieux sur carte SD, recapping préventif de l'alimentation, support de pile rechargeable amovible et fusible réarmable port manette.",
+      "result": "Chargements rapides et silencieux, console fiabilisée pour des années tout en conservant sa carte mère intacte.",
+      "specs": ["ODE silencieux", "Recap alimentation", "Port manette fiabilisé"]
+    }
+  ],
+  "miniDiagnostics": [
+    {
+      "id": "noise",
+      "label": "Ma console souffle / fait un bruit bizarre",
+      "verdict": "Entretien thermique recommandé (dépoussiérage, pâte thermique ou métal liquide PS5).",
+      "category": "Modding Console"
+    },
+    {
+      "id": "blackscreen",
+      "label": "Écran noir ou port HDMI / USB-C abîmé",
+      "verdict": "Diagnostic connecteur et circuit vidéo sous microscope (Micro-soudure).",
+      "category": "Micro-soudure"
+    },
+    {
+      "id": "drift",
+      "label": "Mes joysticks bougent tout seuls (drift)",
+      "verdict": "Remplacement par des joysticks à effet Hall magnétiques anti-drift.",
+      "category": "Modding Console"
+    },
+    {
+      "id": "water",
+      "label": "Mon appareil a pris l'eau / ne s'allume plus",
+      "verdict": "Désoxydation ultrasons prioritaire pour stopper la corrosion et sauver vos données.",
+      "category": "Récupération de données"
+    }
+  ]
+}

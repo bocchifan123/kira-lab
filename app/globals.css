@@ -1,0 +1,511 @@
+@import "tailwindcss";
+
+:root {
+  /* Ciel & Aqua Frutiger */
+  --aero-sky: #38BDF8;
+  --aero-blue: #0077FF;
+  --aero-ice: #E0F4FF;
+
+  /* Y2K Pastel Japonais */
+  --y2k-sakura: #FF85C0;
+  --y2k-pink: #FFD6E8;
+  --y2k-mint: #86EFAC;
+  --y2k-lilac: #C4B5FD;
+
+  /* Chrome & Fenêtres OS */
+  --os-surface: #F5FAFF;
+  --os-navy: #1E40AF;
+  --os-bevel: #CBD5E1;
+
+  /* Texte haute lisibilité (WCAG AA+) */
+  --ink-primary: #0F172A;
+  --ink-secondary: #334155;
+  --ink-muted: #475569;
+
+  /* Shadows */
+  --shadow-window:
+    0 20px 45px -16px rgba(30, 64, 175, 0.24),
+    0 6px 18px -6px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --shadow-window-sm:
+    0 12px 28px -12px rgba(30, 64, 175, 0.22),
+    0 3px 10px -4px rgba(15, 23, 42, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+@theme inline {
+  --color-aero-sky: var(--aero-sky);
+  --color-aero-blue: var(--aero-blue);
+  --color-aero-ice: var(--aero-ice);
+  --color-y2k-sakura: var(--y2k-sakura);
+  --color-y2k-pink: var(--y2k-pink);
+  --color-y2k-mint: var(--y2k-mint);
+  --color-y2k-lilac: var(--y2k-lilac);
+  --color-os-surface: var(--os-surface);
+  --color-os-navy: var(--os-navy);
+  --color-os-bevel: var(--os-bevel);
+  --color-ink-primary: var(--ink-primary);
+
+  --font-display: var(--font-syne), "Plus Jakarta Sans", sans-serif;
+  --font-pixel: var(--font-silkscreen), "Space Mono", monospace;
+  --font-mono: var(--font-space-mono), ui-monospace, monospace;
+  --font-sans: var(--font-plus-jakarta-sans), system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  color: var(--ink-primary);
+  background-color: var(--aero-ice);
+}
+
+body {
+  color: var(--ink-primary);
+  background-color: var(--aero-ice);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =========================================================
+   ATMOSPHERE : Fond Aero Pastel + Halftone Discret
+   ========================================================= */
+.bg-aero-canvas {
+  background-color: var(--aero-ice);
+  background-image:
+    radial-gradient(ellipse 80% 55% at 15% 8%, rgba(255, 214, 232, 0.85) 0%, rgba(255, 214, 232, 0) 60%),
+    radial-gradient(ellipse 75% 50% at 88% 12%, rgba(56, 189, 248, 0.42) 0%, rgba(56, 189, 248, 0) 58%),
+    radial-gradient(ellipse 65% 50% at 52% 48%, rgba(196, 181, 253, 0.42) 0%, rgba(196, 181, 253, 0) 62%),
+    radial-gradient(ellipse 70% 45% at 18% 82%, rgba(134, 239, 172, 0.45) 0%, rgba(134, 239, 172, 0) 60%),
+    radial-gradient(ellipse 75% 55% at 85% 88%, rgba(255, 133, 192, 0.30) 0%, rgba(255, 133, 192, 0) 60%),
+    linear-gradient(180deg, #EBF7FF 0%, #E0F4FF 38%, #F4EEFF 70%, #E6FAF2 100%);
+}
+
+.bg-halftone {
+  background-image: radial-gradient(rgba(30, 64, 175, 0.14) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.bg-halftone-pink {
+  background-image: radial-gradient(rgba(219, 39, 119, 0.14) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+.bg-pixel-grid {
+  background-image:
+    linear-gradient(to right, rgba(30, 64, 175, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 64, 175, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* =========================================================
+   FRUTIGER AERO GLOSS (Coupure spéculaire 50% + reflet animé)
+   ========================================================= */
+.aero-gloss-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.38);
+  border: 1px solid #0B3A8A;
+  background: linear-gradient(
+    180deg,
+    #7CD4FF 0%,
+    #38BDF8 49%,
+    #0077FF 50%,
+    #0057D9 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -2px 4px rgba(15, 23, 42, 0.18),
+    0 6px 14px -4px rgba(0, 119, 255, 0.48),
+    0 1px 2px rgba(15, 23, 42, 0.15);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    filter 180ms ease;
+}
+
+.aero-gloss-btn::after {
+  content: "";
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.52) 48%,
+    rgba(255, 255, 255, 0.12) 56%,
+    transparent 66%
+  );
+  transform: translateX(-65%);
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.aero-gloss-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 4px rgba(15, 23, 42, 0.15),
+    0 10px 22px -6px rgba(0, 119, 255, 0.56),
+    0 2px 4px rgba(15, 23, 42, 0.16);
+}
+
+.aero-gloss-btn:hover::after {
+  transform: translateX(65%);
+}
+
+.aero-gloss-btn:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(15, 23, 42, 0.25),
+    0 2px 6px rgba(0, 119, 255, 0.3);
+}
+
+.aero-gloss-pink {
+  color: #FFFFFF;
+  text-shadow:
+    0 1px 2px rgba(80, 7, 36, 0.85),
+    0 0 1px rgba(80, 7, 36, 0.72);
+  border-color: #831843;
+  background: linear-gradient(
+    180deg,
+    #F472B6 0%,
+    #EC4899 48%,
+    #DB2777 50%,
+    #9D174D 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.88),
+    inset 0 -2px 4px rgba(80, 7, 36, 0.34),
+    0 6px 16px -4px rgba(190, 24, 93, 0.58),
+    0 1px 3px rgba(15, 23, 42, 0.25);
+}
+
+.aero-gloss-pink:hover {
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.96),
+    inset 0 -2px 4px rgba(80, 7, 36, 0.25),
+    0 10px 22px -6px rgba(190, 24, 93, 0.68),
+    0 2px 5px rgba(15, 23, 42, 0.22);
+}
+
+.aero-gloss-mint {
+  color: #064E3B;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.72);
+  border-color: #15803D;
+  background: linear-gradient(
+    180deg,
+    #DCFCE7 0%,
+    #A7F3D0 49%,
+    #4ADE80 50%,
+    #22C55E 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 4px rgba(20, 83, 45, 0.16),
+    0 6px 14px -4px rgba(34, 197, 94, 0.4),
+    0 1px 2px rgba(15, 23, 42, 0.1);
+}
+
+.aero-gloss-glass {
+  color: var(--ink-primary);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(30, 64, 175, 0.32);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(240, 249, 255, 0.88) 49%,
+    rgba(219, 234, 254, 0.86) 50%,
+    rgba(224, 244, 255, 0.92) 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 1),
+    inset 0 -1px 2px rgba(30, 64, 175, 0.1),
+    0 5px 14px -6px rgba(30, 64, 175, 0.25);
+}
+
+.aero-gloss-glass:hover {
+  border-color: rgba(0, 119, 255, 0.55);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 1),
+    0 8px 18px -6px rgba(0, 119, 255, 0.3);
+}
+
+/* Pulse doux pour le CTA permanent de la barre des tâches */
+@keyframes aeroPulseSoft {
+  0%, 100% {
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.92),
+      0 0 0 0 rgba(255, 133, 192, 0.55),
+      0 6px 14px -4px rgba(236, 72, 153, 0.48);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.92),
+      0 0 0 6px rgba(255, 133, 192, 0),
+      0 8px 18px -4px rgba(236, 72, 153, 0.6);
+  }
+}
+
+.aero-pulse-cta {
+  animation: aeroPulseSoft 2.8s ease-in-out infinite;
+}
+
+/* =========================================================
+   FENÊTRES PASTEL OS (Hybrid Win98 × Vista)
+   ========================================================= */
+.aero-window {
+  background-color: var(--os-surface);
+  border: 2px solid var(--os-navy);
+  border-radius: 14px;
+  box-shadow: var(--shadow-window);
+  overflow: hidden;
+}
+
+.aero-window-sm {
+  background-color: var(--os-surface);
+  border: 2px solid var(--os-navy);
+  border-radius: 12px;
+  box-shadow: var(--shadow-window-sm);
+  overflow: hidden;
+}
+
+.aero-window-inner-bevel {
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.92),
+    inset -2px -2px 0 rgba(203, 213, 225, 0.72);
+}
+
+.aero-titlebar {
+  background: linear-gradient(
+    180deg,
+    #3B82F6 0%,
+    #2563EB 46%,
+    #1E40AF 50%,
+    #1D4ED8 100%
+  );
+  border-bottom: 2px solid var(--os-navy);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.aero-titlebar-sakura {
+  background: linear-gradient(
+    180deg,
+    #FFB8DA 0%,
+    #FF85C0 46%,
+    #DB2777 50%,
+    #BE185D 100%
+  );
+  border-bottom: 2px solid #831843;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.aero-titlebar-lilac {
+  background: linear-gradient(
+    180deg,
+    #DDD6FE 0%,
+    #A78BFA 46%,
+    #7C3AED 50%,
+    #6D28D9 100%
+  );
+  border-bottom: 2px solid #4C1D95;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.aero-titlebar-mint {
+  background: linear-gradient(
+    180deg,
+    #BBF7D0 0%,
+    #4ADE80 46%,
+    #16A34A 50%,
+    #15803D 100%
+  );
+  border-bottom: 2px solid #14532D;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.aero-control-orb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(15, 23, 42, 0.45);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(15, 23, 42, 0.25);
+  transition: transform 140ms ease, filter 140ms ease;
+}
+
+.aero-control-orb:hover {
+  filter: brightness(1.08);
+  transform: scale(1.06);
+}
+
+.aero-orb-blue {
+  background: linear-gradient(180deg, #E0F2FE 0%, #7DD3FC 48%, #0284C7 50%, #0369A1 100%);
+  color: #FFFFFF;
+}
+
+.aero-orb-close {
+  background: linear-gradient(180deg, #FFE4E6 0%, #FDA4AF 48%, #F43F5E 50%, #E11D48 100%);
+  color: #FFFFFF;
+}
+
+/* Barre des tâches aquatique translucide */
+.aero-glass-bar {
+  background: linear-gradient(
+    180deg,
+    rgba(235, 247, 255, 0.88) 0%,
+    rgba(206, 233, 255, 0.84) 48%,
+    rgba(186, 224, 255, 0.86) 50%,
+    rgba(224, 244, 255, 0.90) 100%
+  );
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  border-color: rgba(30, 64, 175, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 -8px 30px -12px rgba(30, 64, 175, 0.22);
+}
+
+/* Barre de progression Vista/Aero */
+.aero-progress-track {
+  background: linear-gradient(180deg, #E2E8F0 0%, #F1F5F9 55%, #FFFFFF 100%);
+  border: 1.5px solid #94A3B8;
+  box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.14);
+}
+
+@keyframes aeroProgressSheen {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+
+.aero-progress-fill {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    #BBF7D0 0%,
+    #4ADE80 48%,
+    #16A34A 50%,
+    #22C55E 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 0 12px rgba(74, 222, 128, 0.45);
+}
+
+.aero-progress-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.55),
+    transparent
+  );
+  animation: aeroProgressSheen 2.4s linear infinite;
+}
+
+/* Bulle iridescente CSS pur */
+.aero-bubble {
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.2) 22%, transparent 45%),
+    radial-gradient(circle at 72% 76%, rgba(255, 133, 192, 0.35) 0%, rgba(196, 181, 253, 0.25) 35%, rgba(56, 189, 248, 0.15) 70%, rgba(255, 255, 255, 0.5) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    inset 0 0 14px rgba(255, 255, 255, 0.75),
+    inset -6px -6px 14px rgba(56, 189, 248, 0.2),
+    0 8px 20px -10px rgba(30, 64, 175, 0.22);
+}
+
+/* Traitement Chrome Pastel réservé au H1 uniquement */
+.y2k-chrome-title {
+  background: linear-gradient(
+    180deg,
+    #1E40AF 0%,
+    #0077FF 46%,
+    #38BDF8 52%,
+    #1E40AF 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.95))
+    drop-shadow(0 4px 14px rgba(255, 133, 192, 0.38));
+}
+
+/* Overlay CRT ultra-léger (3–4% opacité, toggleable) */
+.crt-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(15, 23, 42, 0.035) 0px,
+      rgba(15, 23, 42, 0.035) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 0, 90, 0.018) 0px,
+      rgba(0, 220, 120, 0.018) 1px,
+      rgba(0, 140, 255, 0.018) 2px,
+      transparent 3px
+    );
+}
+
+/* Écritures verticales décoratives Japonaises */
+.jp-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 0.14em;
+}
+
+/* Grille perspective Y2K discrète pour le fond dynamique */
+.bg-y2k-perspective-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.34) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.34) 1px, transparent 1px);
+  background-size: 46px 46px;
+  transform: perspective(560px) rotateX(62deg);
+  transform-origin: center bottom;
+}
+
+/* Rendu pixel-art net */
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Focus accessible */
+:focus-visible {
+  outline: 2.5px solid #0077FF;
+  outline-offset: 2px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .aero-pulse-cta,
+  .aero-progress-fill::after {
+    animation: none !important;
+  }
+  .aero-gloss-btn::after {
+    display: none;
+  }
+}
