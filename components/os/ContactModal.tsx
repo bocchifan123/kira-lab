@@ -26,7 +26,7 @@ export function ContactModal() {
     <AnimatePresence>
       {contactModalOpen && (
         <div
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0F172A]/45 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0F172A]/45 p-4 pt-24 backdrop-blur-[2px]"
           onClick={closeContactModal}
         >
           <motion.div
@@ -37,17 +37,18 @@ export function ContactModal() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto"
+            className="w-full max-w-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <AeroWindow
               title="Contact_Express.exe — Devis rapide"
               theme="sakura"
+              anchorId="modal-contact"
               showMenuBar
               menuItems={["Demande", "Devis 24h", "Fermer"]}
               icon={<Mail className="h-4 w-4" />}
               onClose={closeContactModal}
-              bodyClassName="p-4 sm:p-6"
+              bodyClassName="max-h-[72vh] overflow-y-auto p-4 sm:p-6"
             >
               <div className="mb-4">
                 <h2

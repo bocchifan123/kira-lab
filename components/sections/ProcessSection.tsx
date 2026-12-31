@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { motion } from "framer-motion";
 import {
   ClipboardList,
@@ -17,12 +17,11 @@ import { PixelBadge } from "@/components/ui/PixelBadge";
 const STEP_ICONS = [ClipboardList, PackageCheck, Microscope, ShieldCheck];
 
 export function ProcessSection() {
-  const { playSound } = useOS();
+  const { playSound, activeProcessStep, setActiveProcessStep } = useOS();
   const { content: siteConfig } = useSiteContent();
-  const [activeStep, setActiveStep] = useState(4);
 
   const current =
-    siteConfig.processSteps.find((s) => s.step === activeStep) ??
+    siteConfig.processSteps.find((s) => s.step === activeProcessStep) ??
     siteConfig.processSteps[3];
 
   return (
@@ -48,6 +47,7 @@ export function ProcessSection() {
       <AeroWindow
         title="Process_4Steps.exe — Progression de l'intervention"
         theme="blue"
+        anchorId="process-main"
         showMenuBar
         menuItems={["Workflow", "Expédition", "Garantie"]}
         bodyClassName="p-5 sm:p-7"
@@ -83,15 +83,15 @@ export function ProcessSection() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {siteConfig.processSteps.map((step, index) => {
             const Icon = STEP_ICONS[index];
-            const isActive = step.step === activeStep;
-            const isCompleted = step.step <= activeStep;
+            const isActive = step.step === activeProcessStep;
+            const isCompleted = step.step <= activeProcessStep;
 
             return (
               <button
                 key={step.step}
                 type="button"
                 onClick={() => {
-                  setActiveStep(step.step);
+                  setActiveProcessStep(step.step);
                   playSound("click");
                 }}
                 aria-pressed={isActive}

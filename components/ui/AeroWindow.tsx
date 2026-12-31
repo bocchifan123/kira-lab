@@ -3,6 +3,11 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Minus, Square, X } from "lucide-react";
+import type { WindowAnchorId } from "@/components/os/OSProvider";
+import {
+  KiraWindowBackSlot,
+  KiraWindowFrontSlot,
+} from "@/components/mascot/KiraWindowSlots";
 
 type TitlebarTheme = "blue" | "sakura" | "lilac" | "mint";
 
@@ -17,6 +22,7 @@ interface AeroWindowProps {
   className?: string;
   bodyClassName?: string;
   headerBadge?: React.ReactNode;
+  anchorId?: WindowAnchorId;
   onClose?: () => void;
   children: React.ReactNode;
 }
@@ -46,6 +52,7 @@ export function AeroWindow({
   className = "",
   bodyClassName = "",
   headerBadge,
+  anchorId,
   onClose,
   children,
 }: AeroWindowProps) {
@@ -61,19 +68,25 @@ export function AeroWindow({
 
   const canDrag = draggable && isDesktop;
 
-  const content = (
+  const windowBox = (
     <div
-      className={`${compact ? "aero-window-sm" : "aero-window"} ${BORDER_MAP[theme]} ${className}`}
+      className={`relative z-10 ${compact ? "aero-window-sm" : "aero-window"} ${BORDER_MAP[theme]} ${className}`}
     >
       {/* Titlebar */}
       <div
-        className={`${TITLEBAR_MAP[theme]} flex items-center justify-between gap-2 ${
+        className={`${TITLEBAR_MAP[theme]} relative flex items-center justify-between gap-2 overflow-hidden ${
           compact ? "px-2.5 py-1.5" : "px-3 py-2"
         } text-white ${
           canDrag ? "cursor-grab active:cursor-grabbing" : ""
         }`}
       >
-        <div className="flex min-w-0 items-center gap-1.5">
+        {/* Subtle Frutiger Aero top specular highlight */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[44%] bg-gradient-to-b from-white/30 to-transparent"
+        />
+
+        <div className="relative flex min-w-0 items-center gap-1.5">
           {icon && <span className="shrink-0">{icon}</span>}
           <span
             className={`font-mono truncate font-bold tracking-tight drop-shadow-[0_1px_1px_rgba(15,23,42,0.45)] ${
@@ -85,7 +98,7 @@ export function AeroWindow({
           {headerBadge}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1" aria-hidden={!onClose}>
+        <div className="relative flex shrink-0 items-center gap-1" aria-hidden={!onClose}>
           {!compact && (
             <>
               <span
@@ -134,10 +147,20 @@ export function AeroWindow({
       )}
 
       {/* Window Body */}
-      <div className={`aero-window-inner-bevel relative bg-[#F5FAFF] ${bodyClassName}`}>
+      <div className={`aero-window-inner-bevel relative bg-[#F5FAFF]/96 ${bodyClassName}`}>
         {children}
       </div>
     </div>
+  );
+
+  const anchoredContent = anchorId ? (
+    <div className="relative" data-window-anchor={anchorId}>
+      <KiraWindowBackSlot anchorId={anchorId} />
+      {windowBox}
+      <KiraWindowFrontSlot anchorId={anchorId} />
+    </div>
+  ) : (
+    windowBox
   );
 
   if (canDrag) {
@@ -150,10 +173,10 @@ export function AeroWindow({
         whileDrag={{ scale: 1.02, zIndex: 40 }}
         className="relative"
       >
-        {content}
+        {anchoredContent}
       </motion.div>
     );
   }
 
-  return content;
+  return anchoredContent;
 }

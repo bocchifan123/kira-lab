@@ -14,9 +14,11 @@ import {
   ShieldCheck,
   FileText,
   Sparkles,
+  Power,
 } from "lucide-react";
 import { useOS } from "@/components/os/OSProvider";
 import { useSiteContent } from "@/components/os/SiteContentProvider";
+import { useKiraMascot } from "@/components/mascot/KiraMascotProvider";
 import { KiraOrbIcon } from "@/components/ui/RetroIcons";
 import { GlossButton } from "@/components/ui/GlossButton";
 
@@ -26,17 +28,23 @@ export function Taskbar() {
     toggleCrt,
     soundEnabled,
     toggleSound,
+    mascotEnabled,
+    toggleMascot,
+    triggerMascotWave,
     openContactModal,
     activeSection,
     playSound,
   } = useOS();
   const { content: siteConfig, canEdit, editorOpen, openEditor, closeEditor } =
     useSiteContent();
+  const { state: kiraState } = useKiraMascot();
 
   const pathname = usePathname();
   const isHome = pathname === "/";
+  const mascotSrc = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/mascot-kira.png`;
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [kiraOpen, setKiraOpen] = useState(false);
   const [clock, setClock] = useState<string>("--:--");
 
   useEffect(() => {
@@ -56,7 +64,10 @@ export function Taskbar() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        setKiraOpen(false);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -242,7 +253,136 @@ export function Taskbar() {
           </GlossButton>
 
           {/* System tray */}
-          <div className="flex h-9 items-center gap-1 rounded-full border border-[#1E40AF]/30 bg-white/70 px-1.5 shadow-[inset_0_1px_2px_rgba(15,23,42,0.08)]">
+          <div className="relative flex h-9 items-center gap-1 rounded-full border border-[#1E40AF]/30 bg-white/75 px-1.5 shadow-[inset_0_1px_2px_rgba(15,23,42,0.08)]">
+            {isHome && (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setKiraOpen((prev) => !prev);
+                    setMenuOpen(false);
+                    playSound("bubble");
+                  }}
+                  aria-expanded={kiraOpen}
+                  aria-haspopup="dialog"
+                  title="Kira_Chan.exe — Statut & contrôles de la mascotte"
+                  className={`relative flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border transition-all ${
+                    kiraOpen
+                      ? "border-[#DB2777] bg-[#FFD6E8] ring-2 ring-[#FF85C0]/50"
+                      : "border-[#FF85C0]/70 bg-gradient-to-b from-white to-[#FFE4F1] hover:border-[#DB2777]"
+                  }`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={mascotSrc}
+                    alt="Kira-Chan"
+                    className={`pixelated h-5 w-5 rounded-full object-cover ${
+                      mascotEnabled ? "" : "grayscale opacity-65"
+                    }`}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full border border-white ${
+                      mascotEnabled ? "bg-[#22C55E]" : "bg-[#94A3B8]"
+                    }`}
+                  />
+                  <span className="sr-only">
+                    Ouvrir le panneau Kira_Chan.exe ({mascotEnabled ? "active" : "en veille"})
+                  </span>
+                </button>
+
+                <AnimatePresence>
+                  {kiraOpen && (
+                    <>
+                      <div
+                        className="fixed inset-0 z-40"
+                        onClick={() => setKiraOpen(false)}
+                        aria-hidden="true"
+                      />
+                      <motion.div
+                        role="dialog"
+                        aria-label="Kira_Chan.exe — Statut de la mascotte"
+                        initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                        transition={{ duration: 0.16, ease: "easeOut" }}
+                        className="aero-window-sm absolute top-11 right-0 z-50 w-64 border-[#9D174D] md:top-auto md:bottom-11"
+                      >
+                        <div className="aero-titlebar-sakura flex items-center justify-between px-2.5 py-1.5 text-white">
+                          <span className="font-mono flex items-center gap-1.5 text-[11px] font-bold">
+                            <Sparkles className="h-3 w-3" />
+                            Kira_Chan.exe
+                          </span>
+                          <span
+                            className={`rounded-full px-1.5 py-0.5 font-mono text-[8px] font-bold uppercase ${
+                              mascotEnabled
+                                ? "bg-white/25 text-white"
+                                : "bg-black/20 text-white/90"
+                            }`}
+                          >
+                            {mascotEnabled ? "Active" : "Veille"}
+                          </span>
+                        </div>
+
+                        <div className="p-3">
+                          <div className="flex items-center gap-2.5">
+                            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border-2 border-[#1E40AF]/70 bg-[#E0F2FE] shadow-inner">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={mascotSrc}
+                                alt="Portrait original de Kira-Chan"
+                                className={`pixelated h-full w-full object-cover ${
+                                  mascotEnabled ? "" : "grayscale opacity-70"
+                                }`}
+                              />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="font-mono text-[10px] font-bold uppercase text-[#9D174D]">
+                                Technicienne du bureau
+                              </p>
+                              <p className="mt-0.5 text-xs leading-snug font-bold text-[#0F172A]">
+                                {mascotEnabled
+                                  ? kiraState.activityLabel
+                                  : "En veille sur le bureau"}
+                              </p>
+                              {mascotEnabled && (
+                                <p className="mt-0.5 truncate font-mono text-[10px] text-[#475569]">
+                                  {kiraState.windowLabel}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="mt-3 grid grid-cols-2 gap-1.5">
+                            <GlossButton
+                              variant="sakura"
+                              size="sm"
+                              onClick={() => {
+                                triggerMascotWave();
+                                setKiraOpen(false);
+                              }}
+                              className="w-full px-2.5 py-1.5 text-[11px]"
+                            >
+                              <Sparkles className="h-3 w-3 shrink-0" />
+                              Coucou !
+                            </GlossButton>
+                            <button
+                              type="button"
+                              onClick={() => toggleMascot()}
+                              className="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-full border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#334155] transition-colors hover:border-[#0077FF] hover:bg-[#E0F2FE] hover:text-[#1E40AF]"
+                            >
+                              <Power className="h-3 w-3 shrink-0" />
+                              {mascotEnabled ? "Veille" : "Activer"}
+                            </button>
+                          </div>
+                        </div>
+                      </motion.div>
+                    </>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
+
             <button
               type="button"
               onClick={toggleCrt}

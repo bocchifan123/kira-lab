@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   CheckCircle2,
@@ -80,13 +80,64 @@ const ACCENT_THEME: Record<
   },
 };
 
+function ServiceWatermark({ id }: { id: ServiceId }) {
+  switch (id) {
+    case "micro-soudure":
+      return (
+        <svg viewBox="0 0 180 140" className="pointer-events-none absolute right-2 bottom-2 h-32 w-40 opacity-[0.09]" aria-hidden="true" fill="none">
+          <g stroke="#0284C7" strokeWidth="2">
+            <path d="M10 30 H60 L82 52 H130" />
+            <path d="M10 56 H48 L70 78 H118" />
+            <path d="M10 92 H76 L98 70 H168" />
+            <circle cx="132" cy="52" r="24" strokeDasharray="5 5" />
+            <line x1="132" y1="20" x2="132" y2="84" strokeWidth="1.2" />
+            <line x1="100" y1="52" x2="164" y2="52" strokeWidth="1.2" />
+            <rect x="34" y="104" width="28" height="14" rx="2" fill="#0284C7" opacity="0.35" />
+          </g>
+        </svg>
+      );
+    case "bga-rework":
+      return (
+        <svg viewBox="0 0 180 140" className="pointer-events-none absolute right-2 bottom-2 h-32 w-40 opacity-[0.09]" aria-hidden="true" fill="none">
+          <rect x="52" y="20" width="96" height="96" rx="10" stroke="#7C3AED" strokeWidth="2.4" />
+          {Array.from({ length: 5 }).map((_, r) =>
+            Array.from({ length: 5 }).map((__, c) => (
+              <circle key={`${r}-${c}`} cx={68 + c * 16} cy={36 + r * 16} r="3.8" fill="#7C3AED" />
+            ))
+          )}
+          <path d="M12 122 C40 118, 52 98, 72 96" stroke="#EC4899" strokeWidth="2" />
+        </svg>
+      );
+    case "data-recovery":
+      return (
+        <svg viewBox="0 0 180 140" className="pointer-events-none absolute right-2 bottom-2 h-32 w-40 opacity-[0.09]" aria-hidden="true" fill="none">
+          <rect x="20" y="34" width="54" height="72" rx="6" stroke="#15803D" strokeWidth="2.2" />
+          <rect x="108" y="34" width="54" height="72" rx="6" stroke="#0284C7" strokeWidth="2.2" />
+          <path d="M78 58 H102 M78 72 H102 M78 86 H102" stroke="#15803D" strokeWidth="2.4" strokeDasharray="4 3" />
+          <path d="M96 52 L104 58 L96 64" stroke="#15803D" strokeWidth="2" />
+        </svg>
+      );
+    case "console-mod":
+      return (
+        <svg viewBox="0 0 180 140" className="pointer-events-none absolute right-2 bottom-2 h-32 w-40 opacity-[0.09]" aria-hidden="true" fill="none">
+          <rect x="34" y="22" width="112" height="96" rx="14" stroke="#DB2777" strokeWidth="2.4" />
+          <rect x="64" y="38" width="52" height="40" rx="4" stroke="#1E40AF" strokeWidth="2" />
+          <path d="M52 60 V76 M44 68 H60" stroke="#DB2777" strokeWidth="3.5" strokeLinecap="round" />
+          <circle cx="128" cy="70" r="5" fill="#DB2777" />
+          <circle cx="136" cy="58" r="5" fill="#0077FF" />
+          <path d="M74 94 H106 M74 102 H106" stroke="#DB2777" strokeWidth="2" />
+        </svg>
+      );
+  }
+}
+
 export function ServicesSection() {
-  const { openContactModal, playSound } = useOS();
+  const { openContactModal, playSound, activeServiceId, setActiveServiceId } =
+    useOS();
   const { content: siteConfig } = useSiteContent();
-  const [selectedId, setSelectedId] = useState<ServiceId>("micro-soudure");
 
   const activeService =
-    siteConfig.services.find((s) => s.id === selectedId) ??
+    siteConfig.services.find((s) => s.id === activeServiceId) ??
     siteConfig.services[0];
   const theme = ACCENT_THEME[activeService.accentColor];
 
@@ -113,6 +164,7 @@ export function ServicesSection() {
       <AeroWindow
         title={`Services_Lab.exe — ${activeService.exeName}`}
         theme={theme.window}
+        anchorId="services-main"
         showMenuBar
         menuItems={["Fichier", "Modules", "Tarifs & Devis"]}
         icon={<ServiceIcon id={activeService.id} className="h-4 w-4" />}
@@ -125,7 +177,7 @@ export function ServicesSection() {
           className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
         >
           {siteConfig.services.map((service) => {
-            const isSelected = service.id === selectedId;
+            const isSelected = service.id === activeServiceId;
             const sTheme = ACCENT_THEME[service.accentColor];
             return (
               <button
@@ -135,7 +187,7 @@ export function ServicesSection() {
                 aria-selected={isSelected}
                 aria-controls={`panel-${service.id}`}
                 onClick={() => {
-                  setSelectedId(service.id);
+                  setActiveServiceId(service.id);
                   playSound("click");
                 }}
                 className={`group flex cursor-pointer items-start gap-3 rounded-xl border-2 p-3 text-left transition-all ${
@@ -176,9 +228,10 @@ export function ServicesSection() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className={`mt-5 rounded-2xl border-2 bg-white/95 p-5 shadow-[inset_0_1px_0_white] sm:p-6 ${theme.cardBorder}`}
+            className={`relative mt-5 overflow-hidden rounded-2xl border-2 bg-white/95 p-5 shadow-[inset_0_1px_0_white] sm:p-6 ${theme.cardBorder}`}
           >
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <ServiceWatermark id={activeService.id} />
+            <div className="relative grid grid-cols-1 gap-6 lg:grid-cols-12">
               {/* Left info */}
               <div className="lg:col-span-5">
                 <PixelBadge tone={theme.badge} jp={activeService.jpAccent}>

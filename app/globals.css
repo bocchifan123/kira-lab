@@ -490,6 +490,63 @@ body {
   image-rendering: crisp-edges;
 }
 
+/* =========================================================
+   ATELIER MICRO-ÉLECTRONIQUE : Signaux PCB & respiration douce
+   ========================================================= */
+@keyframes pcbSignalFlow {
+  0% {
+    stroke-dashoffset: 180;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes aeroAuraBreath {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+@keyframes aeroDriftSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(6px, -10px, 0) rotate(4deg);
+  }
+}
+
+.pcb-signal-line {
+  stroke-dasharray: 28 152;
+  stroke-dashoffset: 180;
+  animation: pcbSignalFlow 14s linear infinite;
+}
+
+.pcb-signal-slow {
+  animation-duration: 21s;
+  animation-delay: -6s;
+}
+
+.aero-aura-breath {
+  animation: aeroAuraBreath 12s ease-in-out infinite;
+}
+
+.aero-drift-slow {
+  animation: aeroDriftSlow 18s ease-in-out infinite;
+}
+
 /* Focus accessible */
 :focus-visible {
   outline: 2.5px solid #0077FF;
@@ -502,7 +559,10 @@ body {
     scroll-behavior: auto;
   }
   .aero-pulse-cta,
-  .aero-progress-fill::after {
+  .aero-progress-fill::after,
+  .pcb-signal-line,
+  .aero-aura-breath,
+  .aero-drift-slow {
     animation: none !important;
   }
   .aero-gloss-btn::after {

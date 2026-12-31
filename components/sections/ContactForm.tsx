@@ -31,7 +31,7 @@ export function ContactForm({
   idPrefix = "inline",
   onSuccess,
 }: ContactFormProps) {
-  const { playSound } = useOS();
+  const { playSound, setContactFormFocused, emitWindowEvent } = useOS();
   const { content: siteConfig } = useSiteContent();
   const isStaticExport = process.env.NEXT_PUBLIC_STATIC_EXPORT === "true";
 
@@ -124,6 +124,7 @@ export function ContactForm({
         message:
           "Votre demande est prête ! Cliquez ci-dessous si votre messagerie ne s'est pas ouverte automatiquement.",
       });
+      emitWindowEvent({ type: "contact_submit_success", detail: category });
       playSound("success");
       onSuccess?.();
       return;
@@ -156,6 +157,10 @@ export function ContactForm({
           data.message ||
           "Message transmis avec succès ! Réponse sous 24h ouvrées.",
         mode: data.mode,
+      });
+      emitWindowEvent({
+        type: "contact_submit_success",
+        detail: parsed.data.category,
       });
       playSound("success");
       setValues({
@@ -222,7 +227,17 @@ export function ContactForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+    <form
+      onSubmit={handleSubmit}
+      onFocus={() => setContactFormFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setContactFormFocused(false);
+        }
+      }}
+      noValidate
+      className="space-y-4"
+    >
       {/* Honeypot anti-spam caché */}
       <div className="hidden" aria-hidden="true">
         <label htmlFor={`${idPrefix}-website`}>Ne pas remplir</label>

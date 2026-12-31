@@ -8,6 +8,7 @@ import {
 import "./globals.css";
 import { OSProvider } from "@/components/os/OSProvider";
 import { SiteContentProvider } from "@/components/os/SiteContentProvider";
+import { KiraMascotProvider } from "@/components/mascot/KiraMascotProvider";
 import { siteConfig } from "@/lib/site-config";
 
 const syne = Syne({
@@ -79,7 +80,9 @@ export default function RootLayout({
     >
       <body className="min-h-screen text-[var(--ink-primary)] antialiased selection:bg-[#FFD6E8] selection:text-[#0F172A]">
         <SiteContentProvider>
-          <OSProvider>{children}</OSProvider>
+          <OSProvider>
+            <KiraMascotProvider>{children}</KiraMascotProvider>
+          </OSProvider>
         </SiteContentProvider>
       </body>
     </html>

@@ -7,11 +7,51 @@ import React, {
   useEffect,
   useState,
 } from "react";
+import { usePathname } from "next/navigation";
 import { MotionConfig } from "framer-motion";
 import { playRetroSound, type SoundEffect } from "@/lib/sound";
-import type { ContactCategory } from "@/lib/site-config";
+import type {
+  ContactCategory,
+  GalleryProject,
+  ServiceId,
+} from "@/lib/site-config";
 
 export type ConsentChoice = "unknown" | "accepted" | "rejected";
+
+export type WindowAnchorId =
+  | "hero-main"
+  | "hero-status"
+  | "hero-lab-station"
+  | "services-main"
+  | "process-main"
+  | "gallery-main"
+  | "contact-main"
+  | "modal-contact"
+  | "modal-project"
+  | "modal-fish";
+
+export type LabWidgetTab = "pcb" | "station" | "scope";
+
+export type WindowEventType =
+  | "section_change"
+  | "service_tab"
+  | "process_step"
+  | "project_open"
+  | "project_close"
+  | "contact_open"
+  | "contact_close"
+  | "fish_open"
+  | "fish_close"
+  | "lab_widget_interact"
+  | "contact_form_focus"
+  | "contact_submit_success";
+
+export interface WindowEvent {
+  type: WindowEventType;
+  anchorId?: WindowAnchorId;
+  detail?: string;
+  ts: number;
+}
 
 interface OSContextValue {
   crtEnabled: boolean;
@@ -29,6 +69,27 @@ interface OSContextValue {
   cookieSettingsOpen: boolean;
   setCookieSettingsOpen: (open: boolean) => void;
   saveConsent: (choice: "accepted" | "rejected") => void;
+  // Extended window & mascot coordination
+  activeServiceId: ServiceId;
+  setActiveServiceId: (id: ServiceId) => void;
+  activeProcessStep: number;
+  setActiveProcessStep: (step: number) => void;
+  activeProject: GalleryProject | null;
+  setActiveProject: (project: GalleryProject | null) => void;
+  fishModalOpen: boolean;
+  setFishModalOpen: (open: boolean) => void;
+  contactFormFocused: boolean;
+  setContactFormFocused: (focused: boolean) => void;
+  labWidgetTab: LabWidgetTab;
+  setLabWidgetTab: (tab: LabWidgetTab) => void;
+  mascotEnabled: boolean;
+  toggleMascot: () => void;
+  mascotWaveNonce: number;
+  triggerMascotWave: () => void;
+  lastWindowEvent: WindowEvent | null;
+  emitWindowEvent: (
+    event: Omit<WindowEvent, "ts"> & { ts?: number }
+  ) => void;
 }
 
 const STORAGE_CONSENT_KEY = "kira_consent_v1";
@@ -37,15 +98,41 @@ const STORAGE_PREFS_KEY = "kira_ui_prefs_v1";
 const OSContext = createContext<OSContextValue | null>(null);
 
 export function OSProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const [crtEnabled, setCrtEnabled] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const [mascotEnabled, setMascotEnabled] = useState(true);
+  const [mascotWaveNonce, setMascotWaveNonce] = useState(0);
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [contactDefaultCategory, setContactDefaultCategory] =
     useState<ContactCategory>("Micro-soudure");
   const [activeSection, setActiveSection] = useState("accueil");
+  const [activeServiceId, setActiveServiceIdState] =
+    useState<ServiceId>("micro-soudure");
+  const [activeProcessStep, setActiveProcessStepState] = useState(4);
+  const [activeProject, setActiveProjectState] =
+    useState<GalleryProject | null>(null);
+  const [fishModalOpen, setFishModalOpenState] = useState(false);
+  const [contactFormFocused, setContactFormFocusedState] = useState(false);
+  const [labWidgetTab, setLabWidgetTabState] = useState<LabWidgetTab>("pcb");
+  const [lastWindowEvent, setLastWindowEvent] = useState<WindowEvent | null>(
+    null
+  );
   const [consent, setConsent] = useState<ConsentChoice>("unknown");
   const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+
+  const emitWindowEvent = useCallback(
+    (event: Omit<WindowEvent, "ts"> & { ts?: number }) => {
+      setLastWindowEvent({
+        type: event.type,
+        anchorId: event.anchorId,
+        detail: event.detail,
+        ts: event.ts ?? Date.now(),
+      });
+    },
+    []
+  );
 
   // Hydrate persisted consent & UI preferences safely after mount
   useEffect(() => {
@@ -59,12 +146,16 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
             const prefs = JSON.parse(rawPrefs) as {
               crtEnabled?: boolean;
               soundEnabled?: boolean;
+              mascotEnabled?: boolean;
             };
             if (typeof prefs.crtEnabled === "boolean") {
               setCrtEnabled(prefs.crtEnabled);
             }
             if (typeof prefs.soundEnabled === "boolean") {
               setSoundEnabled(prefs.soundEnabled);
+            }
+            if (typeof prefs.mascotEnabled === "boolean") {
+              setMascotEnabled(prefs.mascotEnabled);
             }
           }
         }
@@ -82,14 +173,14 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
     try {
       window.localStorage.setItem(
         STORAGE_PREFS_KEY,
-        JSON.stringify({ crtEnabled, soundEnabled })
+        JSON.stringify({ crtEnabled, soundEnabled, mascotEnabled })
       );
     } catch {
       // Ignore storage errors
     }
-  }, [crtEnabled, soundEnabled, consent, hydrated]);
+  }, [crtEnabled, soundEnabled, mascotEnabled, consent, hydrated]);
 
-  // Observe sections to highlight active shortcut in Taskbar
+  // Observe sections to highlight active shortcut in Taskbar & inform Kira-Chan
   useEffect(() => {
     if (typeof window === "undefined") return;
     const ids = ["accueil", "services", "process", "galerie", "contact"];
@@ -103,8 +194,17 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveSection(visible[0].target.id);
+        const nextId = visible[0]?.target.id;
+        if (nextId) {
+          setActiveSection((prev) => {
+            if (prev !== nextId) {
+              emitWindowEvent({
+                type: "section_change",
+                detail: nextId,
+              });
+            }
+            return nextId;
+          });
         }
       },
       {
@@ -115,7 +215,7 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [pathname, emitWindowEvent]);
 
   const playSound = useCallback(
     (effect: SoundEffect) => {
@@ -145,19 +245,113 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const toggleMascot = useCallback(() => {
+    setMascotEnabled((prev) => {
+      const next = !prev;
+      if (soundEnabled) playRetroSound(next ? "bubble" : "close");
+      return next;
+    });
+  }, [soundEnabled]);
+
+  const triggerMascotWave = useCallback(() => {
+    setMascotEnabled(true);
+    setMascotWaveNonce((n) => n + 1);
+    if (soundEnabled) playRetroSound("bubble");
+  }, [soundEnabled]);
+
+  const setActiveServiceId = useCallback(
+    (id: ServiceId) => {
+      setActiveServiceIdState(id);
+      emitWindowEvent({
+        type: "service_tab",
+        anchorId: "services-main",
+        detail: id,
+      });
+    },
+    [emitWindowEvent]
+  );
+
+  const setActiveProcessStep = useCallback(
+    (step: number) => {
+      setActiveProcessStepState(step);
+      emitWindowEvent({
+        type: "process_step",
+        anchorId: "process-main",
+        detail: String(step),
+      });
+    },
+    [emitWindowEvent]
+  );
+
+  const setActiveProject = useCallback(
+    (project: GalleryProject | null) => {
+      setActiveProjectState(project);
+      emitWindowEvent({
+        type: project ? "project_open" : "project_close",
+        anchorId: project ? "modal-project" : "gallery-main",
+        detail: project?.category,
+      });
+    },
+    [emitWindowEvent]
+  );
+
+  const setFishModalOpen = useCallback(
+    (open: boolean) => {
+      setFishModalOpenState(open);
+      emitWindowEvent({
+        type: open ? "fish_open" : "fish_close",
+        anchorId: open ? "modal-fish" : "hero-main",
+      });
+    },
+    [emitWindowEvent]
+  );
+
+  const setContactFormFocused = useCallback(
+    (focused: boolean) => {
+      setContactFormFocusedState(focused);
+      emitWindowEvent({
+        type: "contact_form_focus",
+        anchorId: contactModalOpen ? "modal-contact" : "contact-main",
+        detail: focused ? "focused" : "blurred",
+      });
+    },
+    [contactModalOpen, emitWindowEvent]
+  );
+
+  const setLabWidgetTab = useCallback(
+    (tab: LabWidgetTab) => {
+      setLabWidgetTabState(tab);
+      emitWindowEvent({
+        type: "lab_widget_interact",
+        anchorId: "hero-lab-station",
+        detail: tab,
+      });
+    },
+    [emitWindowEvent]
+  );
+
   const openContactModal = useCallback(
     (category?: ContactCategory) => {
       if (category) setContactDefaultCategory(category);
       setContactModalOpen(true);
+      emitWindowEvent({
+        type: "contact_open",
+        anchorId: "modal-contact",
+        detail: category,
+      });
       if (soundEnabled) playRetroSound("open");
     },
-    [soundEnabled]
+    [soundEnabled, emitWindowEvent]
   );
 
   const closeContactModal = useCallback(() => {
     setContactModalOpen(false);
+    emitWindowEvent({
+      type: "contact_close",
+      anchorId: "contact-main",
+    });
     if (soundEnabled) playRetroSound("close");
-  }, [soundEnabled]);
+  }, [soundEnabled, emitWindowEvent]);
 
   const saveConsent = useCallback(
     (choice: "accepted" | "rejected") => {
@@ -168,7 +362,7 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
         if (choice === "accepted") {
           window.localStorage.setItem(
             STORAGE_PREFS_KEY,
-            JSON.stringify({ crtEnabled, soundEnabled })
+            JSON.stringify({ crtEnabled, soundEnabled, mascotEnabled })
           );
         } else {
           window.localStorage.removeItem(STORAGE_PREFS_KEY);
@@ -178,7 +372,7 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
       }
       if (soundEnabled) playRetroSound("click");
     },
-    [crtEnabled, soundEnabled]
+    [crtEnabled, soundEnabled, mascotEnabled]
   );
 
   return (
@@ -200,6 +394,24 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
           cookieSettingsOpen,
           setCookieSettingsOpen,
           saveConsent,
+          activeServiceId,
+          setActiveServiceId,
+          activeProcessStep,
+          setActiveProcessStep,
+          activeProject,
+          setActiveProject,
+          fishModalOpen,
+          setFishModalOpen,
+          contactFormFocused,
+          setContactFormFocused,
+          labWidgetTab,
+          setLabWidgetTab,
+          mascotEnabled,
+          toggleMascot,
+          mascotWaveNonce,
+          triggerMascotWave,
+          lastWindowEvent,
+          emitWindowEvent,
         }}
       >
         {children}

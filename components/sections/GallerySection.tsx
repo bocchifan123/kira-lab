@@ -46,12 +46,10 @@ function mapProjectToContactCategory(
 }
 
 export function GallerySection() {
-  const { openContactModal, playSound } = useOS();
+  const { openContactModal, playSound, activeProject, setActiveProject } =
+    useOS();
   const { content: siteConfig } = useSiteContent();
   const [filter, setFilter] = useState<FilterType>("Tous");
-  const [activeProject, setActiveProject] = useState<GalleryProject | null>(
-    null
-  );
 
   const visibleProjects =
     filter === "Tous"
@@ -81,6 +79,7 @@ export function GallerySection() {
       <AeroWindow
         title="Projets_Labo.folder"
         theme="lilac"
+        anchorId="gallery-main"
         showMenuBar
         menuItems={["Dossier", "Affichage", "Filtres"]}
         icon={<FolderOpen className="h-4 w-4" />}
@@ -201,7 +200,13 @@ export function GallerySection() {
       {/* Lightbox Modal */}
       <AnimatePresence>
         {activeProject && (
-          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0F172A]/45 p-4 backdrop-blur-[2px]">
+          <div
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0F172A]/45 p-4 pt-24 backdrop-blur-[2px]"
+            onClick={() => {
+              setActiveProject(null);
+              playSound("close");
+            }}
+          >
             <motion.div
               role="dialog"
               aria-modal="true"
@@ -210,7 +215,8 @@ export function GallerySection() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 8 }}
               transition={{ duration: 0.2 }}
-              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto"
+              className="w-full max-w-2xl"
+              onClick={(e) => e.stopPropagation()}
             >
               <AeroWindow
                 title={`${activeProject.code} — Rapport d'intervention`}
@@ -223,13 +229,14 @@ export function GallerySection() {
                         ? "lilac"
                         : "blue"
                 }
+                anchorId="modal-project"
                 showMenuBar
                 menuItems={["Rapport", "Diagnostic", "Fermer"]}
                 onClose={() => {
                   setActiveProject(null);
                   playSound("close");
                 }}
-                bodyClassName="p-4 sm:p-6"
+                bodyClassName="max-h-[72vh] overflow-y-auto p-4 sm:p-6"
               >
                 <div className="overflow-hidden rounded-xl border border-[#CBD5E1]">
                   <ProjectVisual

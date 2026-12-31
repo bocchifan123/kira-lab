@@ -17,6 +17,7 @@ import { type ContactCategory } from "@/lib/site-config";
 import { useOS } from "@/components/os/OSProvider";
 import { useSiteContent } from "@/components/os/SiteContentProvider";
 import { SectionEditButton } from "@/components/os/SectionEditButton";
+import { LabBenchWidget } from "@/components/os/LabBenchWidget";
 import { AeroWindow } from "@/components/ui/AeroWindow";
 import { GlossButton } from "@/components/ui/GlossButton";
 import { PixelBadge } from "@/components/ui/PixelBadge";
@@ -27,11 +28,11 @@ import {
 } from "@/components/ui/RetroIcons";
 
 export function HeroSection() {
-  const { openContactModal, playSound } = useOS();
+  const { openContactModal, playSound, fishModalOpen, setFishModalOpen } =
+    useOS();
   const { content: siteConfig } = useSiteContent();
   const shouldReduceMotion = useReducedMotion();
 
-  const [fishOpen, setFishOpen] = useState(false);
   const [selectedDiagId, setSelectedDiagId] = useState<string | null>(null);
   const [liveClock, setLiveClock] = useState<string>("Synchronisation...");
 
@@ -60,19 +61,19 @@ export function HeroSection() {
   );
 
   const handleOpenFish = () => {
-    setFishOpen(true);
+    setFishModalOpen(true);
     playSound("bubble");
   };
 
   const handleStartFromDiag = (category: ContactCategory) => {
-    setFishOpen(false);
+    setFishModalOpen(false);
     openContactModal(category);
   };
 
   return (
     <section
       id="accueil"
-      className="relative mx-auto w-full max-w-[1260px] px-4 pt-22 pb-12 sm:px-6 md:pt-10 lg:pt-14"
+      className="relative mx-auto w-full max-w-[1260px] px-4 pt-24 pb-12 sm:px-6 md:pt-16 lg:pt-20"
     >
       {/* Subtle top desktop breadcrumb / status strip */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -120,6 +121,7 @@ export function HeroSection() {
           <AeroWindow
             title="Kira_OS.exe"
             theme="blue"
+            anchorId="hero-main"
             showMenuBar
             menuItems={["Fichier", "Édition", "Affichage", "Atelier"]}
             icon={<KiraOrbIcon className="h-4 w-4" />}
@@ -212,8 +214,50 @@ export function HeroSection() {
 
               {/* Right Visual Column: Lightweight SVG Wireframe Globe + Chrome BGA Chip */}
               <div className="flex flex-col items-center justify-center md:col-span-5">
-                <div className="relative flex w-full max-w-[270px] flex-col items-center rounded-2xl border-2 border-[#BFDBFE] bg-gradient-to-b from-[#E0F2FE]/80 via-[#FFFFFF]/80 to-[#FFD6E8]/45 p-4 shadow-[inset_0_1px_0_white,0_12px_28px_-14px_rgba(30,64,175,0.28)]">
+                <div className="relative flex w-full max-w-[270px] flex-col items-center overflow-hidden rounded-2xl border-2 border-[#BFDBFE] bg-gradient-to-b from-[#E0F2FE]/80 via-[#FFFFFF]/80 to-[#FFD6E8]/45 p-4 shadow-[inset_0_1px_0_white,0_12px_28px_-14px_rgba(30,64,175,0.28)]">
+                  {/* Subtle decorative PCB traces behind globe chip */}
+                  <svg
+                    viewBox="0 0 240 240"
+                    className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
+                    aria-hidden="true"
+                    fill="none"
+                  >
+                    <g stroke="#7DD3FC" strokeWidth="1.4" strokeLinecap="round">
+                      <path d="M0 36 H52 L72 56" />
+                      <path d="M240 44 H188 L168 64" />
+                      <path d="M0 176 H46 L68 154" />
+                      <path d="M240 168 H192 L170 146" />
+                    </g>
+                    <g stroke="#F9A8D4" strokeWidth="1.3" strokeLinecap="round" opacity="0.65">
+                      <path d="M18 112 H44" />
+                      <path d="M196 112 H222" />
+                    </g>
+                    <circle cx="52" cy="36" r="2.8" fill="#E0F2FE" stroke="#0284C7" strokeWidth="1.2" />
+                    <circle cx="188" cy="44" r="2.8" fill="#FFE4F1" stroke="#DB2777" strokeWidth="1.2" />
+                    <circle cx="46" cy="176" r="2.8" fill="#DCFCE7" stroke="#16A34A" strokeWidth="1.2" />
+                    <circle cx="192" cy="168" r="2.8" fill="#EDE9FE" stroke="#7C3AED" strokeWidth="1.2" />
+                    {!shouldReduceMotion && (
+                      <>
+                        <path
+                          d="M0 36 H52 L72 56"
+                          stroke="#0284C7"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          className="pcb-signal-line"
+                        />
+                        <path
+                          d="M240 168 H192 L170 146"
+                          stroke="#EC4899"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          className="pcb-signal-line pcb-signal-slow"
+                        />
+                      </>
+                    )}
+                  </svg>
+
                   <motion.div
+                    className="relative"
                     animate={
                       shouldReduceMotion
                         ? undefined
@@ -228,7 +272,7 @@ export function HeroSection() {
                     <WireframeGlobeChip className="h-48 w-48 sm:h-52 sm:w-52" />
                   </motion.div>
 
-                  <div className="mt-1 flex w-full items-center justify-between rounded-lg border border-[#CBD5E1] bg-white/90 px-3 py-1.5 font-mono text-[11px]">
+                  <div className="relative mt-1 flex w-full items-center justify-between rounded-lg border border-[#CBD5E1] bg-white/90 px-3 py-1.5 font-mono text-[11px]">
                     <span className="font-bold text-[#1E40AF]">BGA // 01005</span>
                     <span className="inline-flex items-center gap-1 font-bold text-[#15803D]">
                       <CheckCircle2 className="h-3.5 w-3.5" />
@@ -247,6 +291,7 @@ export function HeroSection() {
           <AeroWindow
             title="Statut_Labo.exe"
             theme="mint"
+            anchorId="hero-status"
             compact
             draggable
             icon={
@@ -321,13 +366,24 @@ export function HeroSection() {
               </GlossButton>
             </div>
           </AeroWindow>
+
+          {/* Decorative Lab Bench Widget */}
+          <div className="md:col-span-2 lg:col-span-1">
+            <LabBenchWidget />
+          </div>
         </div>
       </div>
 
       {/* Bonus Window: Fish.exe (Clownfish + Fun Console Diagnostic) */}
       <AnimatePresence>
-        {fishOpen && (
-          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-[2px]">
+        {fishModalOpen && (
+          <div
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0F172A]/40 p-4 pt-24 backdrop-blur-[2px]"
+            onClick={() => {
+              setFishModalOpen(false);
+              playSound("close");
+            }}
+          >
             <motion.div
               role="dialog"
               aria-modal="true"
@@ -337,17 +393,19 @@ export function HeroSection() {
               exit={{ opacity: 0, scale: 0.92, y: 8 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
               className="w-full max-w-md"
+              onClick={(e) => e.stopPropagation()}
             >
               <AeroWindow
                 title="Fish.exe — Diagnostic Express"
                 theme="blue"
+                anchorId="modal-fish"
                 showMenuBar
                 menuItems={["Aquarium", "Diagnostic", "Aide"]}
                 onClose={() => {
-                  setFishOpen(false);
+                  setFishModalOpen(false);
                   playSound("close");
                 }}
-                bodyClassName="p-4 sm:p-5"
+                bodyClassName="max-h-[72vh] overflow-y-auto p-4 sm:p-5"
               >
                 <div className="relative overflow-hidden rounded-xl border-2 border-[#38BDF8] bg-gradient-to-b from-[#BAE6FD] via-[#E0F2FE] to-[#A7F3D0] p-4 text-center shadow-[inset_0_2px_10px_rgba(2,132,199,0.2)]">
                   <motion.div

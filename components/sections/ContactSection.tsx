@@ -35,6 +35,7 @@ export function ContactSection() {
       <AeroWindow
         title="Contact_Express.exe — Demande de diagnostic / devis"
         theme="sakura"
+        anchorId="contact-main"
         showMenuBar
         menuItems={["Nouveau", "Expédition", "Confidentialité"]}
         icon={<Mail className="h-4 w-4" />}
