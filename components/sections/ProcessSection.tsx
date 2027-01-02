@@ -27,17 +27,17 @@ export function ProcessSection() {
   return (
     <section
       id="process"
-      className="mx-auto w-full max-w-[1260px] scroll-mt-20 px-4 py-10 sm:px-6 md:scroll-mt-8"
+      className="mx-auto w-full max-w-[1060px] px-1 py-1.5 sm:px-2 sm:py-2"
     >
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div className="max-w-[660px] xl:max-w-[720px]">
           <PixelBadge tone="mint" jp={siteConfig.sections.process.badgeJp}>
             {siteConfig.sections.process.badge}
           </PixelBadge>
-          <h2 className="font-display mt-2.5 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl lg:text-4xl">
+          <h2 className="font-display mt-2 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl lg:text-[32px]">
             {siteConfig.sections.process.title}
           </h2>
-          <p className="mt-1.5 max-w-2xl text-sm text-[#334155] sm:text-base">
+          <p className="mt-1 max-w-xl text-sm text-[#334155]">
             {siteConfig.sections.process.subtitle}
           </p>
         </div>

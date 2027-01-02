@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -19,6 +20,8 @@ import { AeroWindow } from "@/components/ui/AeroWindow";
 import { GlossButton } from "@/components/ui/GlossButton";
 import { PixelBadge } from "@/components/ui/PixelBadge";
 import { ProjectVisual } from "@/components/sections/ProjectVisual";
+
+const emptySubscribe = () => () => {};
 
 const FILTERS = [
   "Tous",
@@ -50,6 +53,23 @@ export function GallerySection() {
     useOS();
   const { content: siteConfig } = useSiteContent();
   const [filter, setFilter] = useState<FilterType>("Tous");
+  const portalTarget = useSyncExternalStore(
+    emptySubscribe,
+    () => document.body,
+    () => null
+  );
+
+  useEffect(() => {
+    if (!activeProject) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setActiveProject(null);
+        playSound("close");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeProject, setActiveProject, playSound]);
 
   const visibleProjects =
     filter === "Tous"
@@ -59,17 +79,17 @@ export function GallerySection() {
   return (
     <section
       id="galerie"
-      className="mx-auto w-full max-w-[1260px] scroll-mt-20 px-4 py-10 sm:px-6 md:scroll-mt-8"
+      className="mx-auto w-full max-w-[1060px] px-1 py-1 sm:px-2 sm:py-1.5"
     >
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-3.5 flex flex-wrap items-end justify-between gap-2">
         <div>
           <PixelBadge tone="lilac" jp={siteConfig.sections.gallery.badgeJp}>
             {siteConfig.sections.gallery.badge}
           </PixelBadge>
-          <h2 className="font-display mt-2.5 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl lg:text-4xl">
+          <h2 className="font-display mt-1.5 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl lg:text-[32px]">
             {siteConfig.sections.gallery.title}
           </h2>
-          <p className="mt-1.5 max-w-2xl text-sm text-[#334155] sm:text-base">
+          <p className="mt-1 max-w-2xl text-xs text-[#334155] sm:text-sm">
             {siteConfig.sections.gallery.subtitle}
           </p>
         </div>
@@ -198,129 +218,133 @@ export function GallerySection() {
       </AeroWindow>
 
       {/* Lightbox Modal */}
-      <AnimatePresence>
-        {activeProject && (
-          <div
-            className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0F172A]/45 p-4 pt-24 backdrop-blur-[2px]"
-            onClick={() => {
-              setActiveProject(null);
-              playSound("close");
-            }}
-          >
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="project-modal-title"
-              initial={{ opacity: 0, scale: 0.94, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 8 }}
-              transition={{ duration: 0.2 }}
-              className="w-full max-w-2xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <AeroWindow
-                title={`${activeProject.code} — Rapport d'intervention`}
-                theme={
-                  activeProject.accent === "sakura"
-                    ? "sakura"
-                    : activeProject.accent === "mint"
-                      ? "mint"
-                      : activeProject.accent === "lilac"
-                        ? "lilac"
-                        : "blue"
-                }
-                anchorId="modal-project"
-                showMenuBar
-                menuItems={["Rapport", "Diagnostic", "Fermer"]}
-                onClose={() => {
+      {portalTarget &&
+        createPortal(
+          <AnimatePresence>
+            {activeProject && (
+              <div
+                className="fixed inset-0 z-[1100] flex items-center justify-center bg-[#0F172A]/45 p-4 pt-20 backdrop-blur-[3px]"
+                onClick={() => {
                   setActiveProject(null);
                   playSound("close");
                 }}
-                bodyClassName="max-h-[72vh] overflow-y-auto p-4 sm:p-6"
               >
-                <div className="overflow-hidden rounded-xl border border-[#CBD5E1]">
-                  <ProjectVisual
-                    visualType={activeProject.visualType}
-                    className="h-48 w-full sm:h-56"
-                  />
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <PixelBadge tone={activeProject.accent}>
-                      {activeProject.category}
-                    </PixelBadge>
-                    <h3
-                      id="project-modal-title"
-                      className="mt-2 text-xl font-extrabold text-[#0F172A]"
-                    >
-                      {activeProject.title}
-                    </h3>
-                    <p className="text-xs font-semibold text-[#0284C7]">
-                      {activeProject.device} • Délai : {activeProject.turnaround}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
-                  <div className="rounded-xl border border-[#FECDD3] bg-[#FFF1F2] p-3">
-                    <p className="font-mono text-[10px] font-bold uppercase text-[#BE123C]">
-                      1. Panne initiale
-                    </p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#0F172A]">
-                      {activeProject.fault}
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-[#BAE6FD] bg-[#F0F9FF] p-3">
-                    <p className="font-mono text-[10px] font-bold uppercase text-[#0369A1]">
-                      2. Intervention
-                    </p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#0F172A]">
-                      {activeProject.intervention}
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] p-3">
-                    <p className="font-mono text-[10px] font-bold uppercase text-[#15803D]">
-                      3. Résultat
-                    </p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#0F172A]">
-                      {activeProject.result}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#CBD5E1] pt-4">
-                  <div className="flex flex-wrap gap-1.5">
-                    {activeProject.specs.map((spec) => (
-                      <span
-                        key={spec}
-                        className="rounded-full border border-[#CBD5E1] bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#334155]"
-                      >
-                        {spec}
-                      </span>
-                    ))}
-                  </div>
-
-                  <GlossButton
-                    variant="blue"
-                    size="sm"
-                    onClick={() => {
-                      const cat = mapProjectToContactCategory(
-                        activeProject.category
-                      );
+                <motion.div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="project-modal-title"
+                  initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: 8 }}
+                  transition={{ duration: 0.2 }}
+                  className="w-full max-w-2xl"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <AeroWindow
+                    title={`${activeProject.code} — Rapport d'intervention`}
+                    theme={
+                      activeProject.accent === "sakura"
+                        ? "sakura"
+                        : activeProject.accent === "mint"
+                          ? "mint"
+                          : activeProject.accent === "lilac"
+                            ? "lilac"
+                            : "blue"
+                    }
+                    anchorId="modal-project"
+                    showMenuBar
+                    menuItems={["Rapport", "Diagnostic", "Fermer"]}
+                    onClose={() => {
                       setActiveProject(null);
-                      openContactModal(cat);
+                      playSound("close");
                     }}
+                    bodyClassName="max-h-[76vh] overflow-y-auto aero-scrollbar p-4 sm:p-6"
                   >
-                    <Wrench className="h-3.5 w-3.5" />
-                    Un besoin similaire ?
-                  </GlossButton>
-                </div>
-              </AeroWindow>
-            </motion.div>
-          </div>
+                    <div className="overflow-hidden rounded-xl border border-[#CBD5E1]">
+                      <ProjectVisual
+                        visualType={activeProject.visualType}
+                        className="h-48 w-full sm:h-56"
+                      />
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <PixelBadge tone={activeProject.accent}>
+                          {activeProject.category}
+                        </PixelBadge>
+                        <h3
+                          id="project-modal-title"
+                          className="mt-2 text-xl font-extrabold text-[#0F172A]"
+                        >
+                          {activeProject.title}
+                        </h3>
+                        <p className="text-xs font-semibold text-[#0284C7]">
+                          {activeProject.device} • Délai : {activeProject.turnaround}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+                      <div className="rounded-xl border border-[#FECDD3] bg-[#FFF1F2] p-3">
+                        <p className="font-mono text-[10px] font-bold uppercase text-[#BE123C]">
+                          1. Panne initiale
+                        </p>
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#0F172A]">
+                          {activeProject.fault}
+                        </p>
+                      </div>
+                      <div className="rounded-xl border border-[#BAE6FD] bg-[#F0F9FF] p-3">
+                        <p className="font-mono text-[10px] font-bold uppercase text-[#0369A1]">
+                          2. Intervention
+                        </p>
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#0F172A]">
+                          {activeProject.intervention}
+                        </p>
+                      </div>
+                      <div className="rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] p-3">
+                        <p className="font-mono text-[10px] font-bold uppercase text-[#15803D]">
+                          3. Résultat
+                        </p>
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#0F172A]">
+                          {activeProject.result}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#CBD5E1] pt-4">
+                      <div className="flex flex-wrap gap-1.5">
+                        {activeProject.specs.map((spec) => (
+                          <span
+                            key={spec}
+                            className="rounded-full border border-[#CBD5E1] bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#334155]"
+                          >
+                            {spec}
+                          </span>
+                        ))}
+                      </div>
+
+                      <GlossButton
+                        variant="blue"
+                        size="sm"
+                        onClick={() => {
+                          const cat = mapProjectToContactCategory(
+                            activeProject.category
+                          );
+                          setActiveProject(null);
+                          openContactModal(cat);
+                        }}
+                      >
+                        <Wrench className="h-3.5 w-3.5" />
+                        Un besoin similaire ?
+                      </GlossButton>
+                    </div>
+                  </AeroWindow>
+                </motion.div>
+              </div>
+            )}
+          </AnimatePresence>,
+          portalTarget
         )}
-      </AnimatePresence>
     </section>
   );
 }

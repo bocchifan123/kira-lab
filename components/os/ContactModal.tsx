@@ -26,7 +26,7 @@ export function ContactModal() {
     <AnimatePresence>
       {contactModalOpen && (
         <div
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0F172A]/45 p-4 pt-24 backdrop-blur-[2px]"
+          className="fixed inset-0 z-[1100] flex items-center justify-center bg-[#0F172A]/45 p-4 pt-20 backdrop-blur-[3px]"
           onClick={closeContactModal}
         >
           <motion.div
@@ -48,7 +48,7 @@ export function ContactModal() {
               menuItems={["Demande", "Devis 24h", "Fermer"]}
               icon={<Mail className="h-4 w-4" />}
               onClose={closeContactModal}
-              bodyClassName="max-h-[72vh] overflow-y-auto p-4 sm:p-6"
+              bodyClassName="max-h-[76vh] overflow-y-auto aero-scrollbar p-4 sm:p-6"
             >
               <div className="mb-4">
                 <h2

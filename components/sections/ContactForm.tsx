@@ -31,7 +31,12 @@ export function ContactForm({
   idPrefix = "inline",
   onSuccess,
 }: ContactFormProps) {
-  const { playSound, setContactFormFocused, emitWindowEvent } = useOS();
+  const {
+    playSound,
+    setContactFormFocused,
+    setContactFocusedField,
+    emitWindowEvent,
+  } = useOS();
   const { content: siteConfig } = useSiteContent();
   const isStaticExport = process.env.NEXT_PUBLIC_STATIC_EXPORT === "true";
 
@@ -233,6 +238,7 @@ export function ContactForm({
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
           setContactFormFocused(false);
+          setContactFocusedField(null);
         }
       }}
       noValidate
@@ -276,6 +282,7 @@ export function ContactForm({
             required
             placeholder="Ex : Alex"
             value={values.name}
+            onFocus={() => setContactFocusedField("name")}
             onChange={(e) => updateField("name", e.target.value)}
             aria-invalid={Boolean(errors.name)}
             className="w-full rounded-xl border-2 border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] shadow-[inset_0_2px_4px_rgba(15,23,42,0.05)] transition-colors placeholder:text-[#94A3B8] focus:border-[#0077FF] focus:outline-none"
@@ -300,6 +307,7 @@ export function ContactForm({
             required
             placeholder="vous@exemple.fr"
             value={values.email}
+            onFocus={() => setContactFocusedField("email")}
             onChange={(e) => updateField("email", e.target.value)}
             aria-invalid={Boolean(errors.email)}
             className="w-full rounded-xl border-2 border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] shadow-[inset_0_2px_4px_rgba(15,23,42,0.05)] transition-colors placeholder:text-[#94A3B8] focus:border-[#0077FF] focus:outline-none"
@@ -323,6 +331,7 @@ export function ContactForm({
           <select
             id={`${idPrefix}-category`}
             value={values.category}
+            onFocus={() => setContactFocusedField("category")}
             onChange={(e) =>
               updateField("category", e.target.value as ContactCategory)
             }
@@ -348,6 +357,7 @@ export function ContactForm({
             type="text"
             placeholder="Ex : PS5, Game Boy Advance, iPhone 14..."
             value={values.device}
+            onFocus={() => setContactFocusedField("device")}
             onChange={(e) => updateField("device", e.target.value)}
             className="w-full rounded-xl border-2 border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] shadow-[inset_0_2px_4px_rgba(15,23,42,0.05)] transition-colors placeholder:text-[#94A3B8] focus:border-[#0077FF] focus:outline-none"
           />
@@ -368,6 +378,7 @@ export function ContactForm({
           required
           placeholder="Expliquez les symptômes (ex : port HDMI cassé, écran noir, console oxydée) ou les mods souhaités..."
           value={values.message}
+          onFocus={() => setContactFocusedField("message")}
           onChange={(e) => updateField("message", e.target.value)}
           aria-invalid={Boolean(errors.message)}
           className="w-full resize-y rounded-xl border-2 border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] shadow-[inset_0_2px_4px_rgba(15,23,42,0.05)] transition-colors placeholder:text-[#94A3B8] focus:border-[#0077FF] focus:outline-none"

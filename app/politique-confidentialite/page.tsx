@@ -20,7 +20,7 @@ export default function PolitiqueConfidentialitePage() {
     <>
       <DynamicAeroBackground />
       <Taskbar />
-      <main className="relative z-10 mx-auto w-full max-w-4xl px-4 pt-22 pb-10 sm:px-6 md:pt-12">
+      <main className="relative z-10 mx-auto w-full max-w-4xl px-4 pt-22 pb-10 sm:px-6 md:pt-22">
         <div className="mb-4">
           <GlossButton variant="glass" size="sm" href="/">
             <ArrowLeft className="h-3.5 w-3.5" />

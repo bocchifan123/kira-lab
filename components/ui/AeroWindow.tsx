@@ -4,10 +4,6 @@ import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Minus, Square, X } from "lucide-react";
 import type { WindowAnchorId } from "@/components/os/OSProvider";
-import {
-  KiraWindowBackSlot,
-  KiraWindowFrontSlot,
-} from "@/components/mascot/KiraWindowSlots";
 
 type TitlebarTheme = "blue" | "sakura" | "lilac" | "mint";
 
@@ -70,7 +66,8 @@ export function AeroWindow({
 
   const windowBox = (
     <div
-      className={`relative z-10 ${compact ? "aero-window-sm" : "aero-window"} ${BORDER_MAP[theme]} ${className}`}
+      data-window-anchor={anchorId}
+      className={`relative z-10 backdrop-blur-[6px] ${compact ? "aero-window-sm" : "aero-window"} ${BORDER_MAP[theme]} ${className}`}
     >
       {/* Titlebar */}
       <div
@@ -83,7 +80,7 @@ export function AeroWindow({
         {/* Subtle Frutiger Aero top specular highlight */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[44%] bg-gradient-to-b from-white/30 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[46%] bg-gradient-to-b from-white/36 to-transparent"
         />
 
         <div className="relative flex min-w-0 items-center gap-1.5">
@@ -147,20 +144,10 @@ export function AeroWindow({
       )}
 
       {/* Window Body */}
-      <div className={`aero-window-inner-bevel relative bg-[#F5FAFF]/96 ${bodyClassName}`}>
+      <div className={`aero-window-inner-bevel relative bg-[#F5FAFF]/94 ${bodyClassName}`}>
         {children}
       </div>
     </div>
-  );
-
-  const anchoredContent = anchorId ? (
-    <div className="relative" data-window-anchor={anchorId}>
-      <KiraWindowBackSlot anchorId={anchorId} />
-      {windowBox}
-      <KiraWindowFrontSlot anchorId={anchorId} />
-    </div>
-  ) : (
-    windowBox
   );
 
   if (canDrag) {
@@ -173,10 +160,10 @@ export function AeroWindow({
         whileDrag={{ scale: 1.02, zIndex: 40 }}
         className="relative"
       >
-        {anchoredContent}
+        {windowBox}
       </motion.div>
     );
   }
 
-  return anchoredContent;
+  return windowBox;
 }

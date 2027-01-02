@@ -144,17 +144,17 @@ export function ServicesSection() {
   return (
     <section
       id="services"
-      className="mx-auto w-full max-w-[1260px] scroll-mt-20 px-4 py-10 sm:px-6 md:scroll-mt-8"
+      className="mx-auto w-full max-w-[1060px] px-1 py-1 sm:px-2 sm:py-1.5"
     >
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-2.5 flex flex-wrap items-end justify-between gap-2">
         <div>
           <PixelBadge tone="navy" jp={siteConfig.sections.services.badgeJp}>
             {siteConfig.sections.services.badge}
           </PixelBadge>
-          <h2 className="font-display mt-2.5 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl lg:text-4xl">
+          <h2 className="font-display mt-1.5 text-xl font-extrabold tracking-tight text-[#0F172A] sm:text-2xl lg:text-[26px]">
             {siteConfig.sections.services.title}
           </h2>
-          <p className="mt-1.5 max-w-2xl text-sm text-[#334155] sm:text-base">
+          <p className="mt-0.5 max-w-2xl text-xs text-[#334155] sm:text-[13px]">
             {siteConfig.sections.services.subtitle}
           </p>
         </div>
@@ -168,13 +168,13 @@ export function ServicesSection() {
         showMenuBar
         menuItems={["Fichier", "Modules", "Tarifs & Devis"]}
         icon={<ServiceIcon id={activeService.id} className="h-4 w-4" />}
-        bodyClassName="p-4 sm:p-6"
+        bodyClassName="p-3 sm:p-4"
       >
         {/* Explorer Tab Selector */}
         <div
           role="tablist"
           aria-label="Choisir une spécialité"
-          className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
+          className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4"
         >
           {siteConfig.services.map((service) => {
             const isSelected = service.id === activeServiceId;
@@ -190,7 +190,7 @@ export function ServicesSection() {
                   setActiveServiceId(service.id);
                   playSound("click");
                 }}
-                className={`group flex cursor-pointer items-start gap-3 rounded-xl border-2 p-3 text-left transition-all ${
+                className={`group flex cursor-pointer items-start gap-2.5 rounded-xl border-2 p-2.5 text-left transition-all ${
                   isSelected
                     ? `${sTheme.activeTab} shadow-[0_6px_16px_-8px_rgba(30,64,175,0.28)]`
                     : "border-[#CBD5E1] bg-white/80 hover:border-[#38BDF8] hover:bg-white"
@@ -228,25 +228,25 @@ export function ServicesSection() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className={`relative mt-5 overflow-hidden rounded-2xl border-2 bg-white/95 p-5 shadow-[inset_0_1px_0_white] sm:p-6 ${theme.cardBorder}`}
+            className={`relative mt-3.5 overflow-hidden rounded-2xl border-2 bg-white/95 p-4 shadow-[inset_0_1px_0_white] sm:p-5 ${theme.cardBorder}`}
           >
             <ServiceWatermark id={activeService.id} />
-            <div className="relative grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="relative grid grid-cols-1 gap-5 lg:grid-cols-12">
               {/* Left info */}
               <div className="lg:col-span-5">
                 <PixelBadge tone={theme.badge} jp={activeService.jpAccent}>
                   {activeService.exeName}
                 </PixelBadge>
 
-                <h3 className="mt-3 text-xl font-extrabold text-[#0F172A] sm:text-2xl">
+                <h3 className="mt-2.5 text-xl font-extrabold text-[#0F172A] sm:text-2xl">
                   {activeService.title}
                 </h3>
 
-                <p className="mt-2.5 text-sm leading-relaxed text-[#334155]">
+                <p className="mt-2 text-sm leading-relaxed text-[#334155]">
                   {activeService.leadText}
                 </p>
 
-                <div className="mt-4 space-y-2 rounded-xl border border-[#CBD5E1] bg-[#F5FAFF] p-3.5 text-xs">
+                <div className="mt-3 space-y-1.5 rounded-xl border border-[#CBD5E1] bg-[#F5FAFF] p-3 text-xs">
                   <div className="flex items-center gap-2 font-semibold text-[#0F172A]">
                     <Clock className="h-4 w-4 shrink-0 text-[#0077FF]" />
                     <span>Délai indicatif : {activeService.turnaround}</span>
@@ -258,15 +258,15 @@ export function ServicesSection() {
                 </div>
 
                 {/* Supported Devices */}
-                <div className="mt-4">
+                <div className="mt-3">
                   <p className="font-mono text-[11px] font-bold uppercase text-[#475569]">
                     Appareils fréquents
                   </p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {activeService.devices.map((dev) => (
                       <span
                         key={dev}
-                        className="rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-semibold text-[#0F172A]"
+                        className="rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F172A]"
                       >
                         {dev}
                       </span>
@@ -274,7 +274,7 @@ export function ServicesSection() {
                   </div>
                 </div>
 
-                <div className="mt-5">
+                <div className="mt-4">
                   <GlossButton
                     variant={theme.btn}
                     size="md"

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowDownRight,
@@ -27,11 +28,23 @@ import {
   WireframeGlobeChip,
 } from "@/components/ui/RetroIcons";
 
+const emptySubscribe = () => () => {};
+
 export function HeroSection() {
-  const { openContactModal, playSound, fishModalOpen, setFishModalOpen } =
-    useOS();
+  const {
+    openContactModal,
+    playSound,
+    fishModalOpen,
+    setFishModalOpen,
+    goToSection,
+  } = useOS();
   const { content: siteConfig } = useSiteContent();
   const shouldReduceMotion = useReducedMotion();
+  const portalTarget = useSyncExternalStore(
+    emptySubscribe,
+    () => document.body,
+    () => null
+  );
 
   const [selectedDiagId, setSelectedDiagId] = useState<string | null>(null);
   const [liveClock, setLiveClock] = useState<string>("Synchronisation...");
@@ -56,6 +69,18 @@ export function HeroSection() {
     return () => window.clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    if (!fishModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setFishModalOpen(false);
+        playSound("close");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [fishModalOpen, setFishModalOpen, playSound]);
+
   const selectedDiag = siteConfig.miniDiagnostics.find(
     (d) => d.id === selectedDiagId
   );
@@ -73,10 +98,10 @@ export function HeroSection() {
   return (
     <section
       id="accueil"
-      className="relative mx-auto w-full max-w-[1260px] px-4 pt-24 pb-12 sm:px-6 md:pt-16 lg:pt-20"
+      className="relative mx-auto w-full max-w-[1060px] px-1 py-1.5 sm:px-2 sm:py-2"
     >
       {/* Subtle top desktop breadcrumb / status strip */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex items-center gap-2 rounded-full border border-[#1E40AF]/25 bg-white/75 px-3 py-1 shadow-[inset_0_1px_0_white] backdrop-blur-sm">
           <span
             aria-hidden="true"
@@ -110,13 +135,12 @@ export function HeroSection() {
       </div>
 
       {/* Main interactive desktop layout */}
-      <div className="relative grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+      <div className="relative grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_286px] lg:items-start">
         {/* Main Central Window: Kira_OS.exe */}
         <motion.div
           initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-9"
         >
           <AeroWindow
             title="Kira_OS.exe"
@@ -125,7 +149,7 @@ export function HeroSection() {
             showMenuBar
             menuItems={["Fichier", "Édition", "Affichage", "Atelier"]}
             icon={<KiraOrbIcon className="h-4 w-4" />}
-            bodyClassName="p-5 sm:p-8 lg:p-9"
+            bodyClassName="p-4 sm:p-6 lg:p-7"
           >
             {/* Subtle interior corner halftone */}
             <div
@@ -146,7 +170,7 @@ export function HeroSection() {
                   </span>
                 </div>
 
-                <h1 className="font-display y2k-chrome-title text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-[56px] lg:leading-[1.03]">
+                <h1 className="font-display y2k-chrome-title text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-[42px] lg:leading-[1.06] xl:text-[44px]">
                   {siteConfig.brand.name}
                 </h1>
 
@@ -177,6 +201,10 @@ export function HeroSection() {
                     variant="glass"
                     size="lg"
                     href="#services"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      goToSection("services");
+                    }}
                   >
                     {siteConfig.hero.ctaSecondary}
                     <ArrowDownRight className="h-4 w-4 text-[#0077FF]" />
@@ -286,7 +314,7 @@ export function HeroSection() {
         </motion.div>
 
         {/* Satellite Mini-Windows (Draggable on desktop, clean stack on mobile) */}
-        <div className="flex flex-col gap-4 md:grid md:grid-cols-2 lg:col-span-3 lg:flex lg:flex-col">
+        <div className="flex flex-col gap-4 md:grid md:grid-cols-2 lg:flex lg:flex-col">
           {/* Statut_Labo.exe */}
           <AeroWindow
             title="Statut_Labo.exe"
@@ -375,114 +403,118 @@ export function HeroSection() {
       </div>
 
       {/* Bonus Window: Fish.exe (Clownfish + Fun Console Diagnostic) */}
-      <AnimatePresence>
-        {fishModalOpen && (
-          <div
-            className="fixed inset-0 z-[70] flex items-center justify-center bg-[#0F172A]/40 p-4 pt-24 backdrop-blur-[2px]"
-            onClick={() => {
-              setFishModalOpen(false);
-              playSound("close");
-            }}
-          >
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="fish-dialog-title"
-              initial={{ opacity: 0, scale: 0.9, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: 8 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              className="w-full max-w-md"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <AeroWindow
-                title="Fish.exe — Diagnostic Express"
-                theme="blue"
-                anchorId="modal-fish"
-                showMenuBar
-                menuItems={["Aquarium", "Diagnostic", "Aide"]}
-                onClose={() => {
+      {portalTarget &&
+        createPortal(
+          <AnimatePresence>
+            {fishModalOpen && (
+              <div
+                className="fixed inset-0 z-[1100] flex items-center justify-center bg-[#0F172A]/45 p-4 pt-20 backdrop-blur-[3px]"
+                onClick={() => {
                   setFishModalOpen(false);
                   playSound("close");
                 }}
-                bodyClassName="max-h-[72vh] overflow-y-auto p-4 sm:p-5"
               >
-                <div className="relative overflow-hidden rounded-xl border-2 border-[#38BDF8] bg-gradient-to-b from-[#BAE6FD] via-[#E0F2FE] to-[#A7F3D0] p-4 text-center shadow-[inset_0_2px_10px_rgba(2,132,199,0.2)]">
-                  <motion.div
-                    className="mx-auto flex justify-center"
-                    animate={
-                      shouldReduceMotion
-                        ? undefined
-                        : {
-                            x: [-8, 8, -8],
-                            y: [0, -4, 0],
-                          }
-                    }
-                    transition={{
-                      duration: 4.5,
-                      repeat: Infinity,
-                      ease: "easeInOut",
+                <motion.div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="fish-dialog-title"
+                  initial={{ opacity: 0, scale: 0.9, y: 12 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.92, y: 8 }}
+                  transition={{ duration: 0.2, ease: "easeOut" }}
+                  className="w-full max-w-md"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <AeroWindow
+                    title="Fish.exe — Diagnostic Express"
+                    theme="blue"
+                    anchorId="modal-fish"
+                    showMenuBar
+                    menuItems={["Aquarium", "Diagnostic", "Aide"]}
+                    onClose={() => {
+                      setFishModalOpen(false);
+                      playSound("close");
                     }}
+                    bodyClassName="max-h-[76vh] overflow-y-auto aero-scrollbar p-4 sm:p-5"
                   >
-                    <ClownfishSvg className="h-24 w-36" />
-                  </motion.div>
-                  <h2
-                    id="fish-dialog-title"
-                    className="font-mono text-xs font-bold uppercase text-[#0C4A6E]"
-                  >
-                    Votre appareil fait un bruit bizarre ?
-                  </h2>
-                  <p className="mt-1 text-xs text-[#0F172A]">
-                    Sélectionnez un symptôme pour trouver le bon service :
-                  </p>
-                </div>
-
-                <div className="mt-3 space-y-2">
-                  {siteConfig.miniDiagnostics.map((item) => {
-                    const active = selectedDiagId === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedDiagId(item.id);
-                          playSound("bubble");
+                    <div className="relative overflow-hidden rounded-xl border-2 border-[#38BDF8] bg-gradient-to-b from-[#BAE6FD] via-[#E0F2FE] to-[#A7F3D0] p-4 text-center shadow-[inset_0_2px_10px_rgba(2,132,199,0.2)]">
+                      <motion.div
+                        className="mx-auto flex justify-center"
+                        animate={
+                          shouldReduceMotion
+                            ? undefined
+                            : {
+                                x: [-8, 8, -8],
+                                y: [0, -4, 0],
+                              }
+                        }
+                        transition={{
+                          duration: 4.5,
+                          repeat: Infinity,
+                          ease: "easeInOut",
                         }}
-                        className={`w-full cursor-pointer rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-all ${
-                          active
-                            ? "border-[#0077FF] bg-[#E0F2FE] text-[#0F172A] shadow-[inset_0_1px_0_white]"
-                            : "border-[#CBD5E1] bg-white text-[#334155] hover:border-[#38BDF8] hover:bg-[#F0F9FF]"
-                        }`}
                       >
-                        {item.label}
-                      </button>
-                    );
-                  })}
-                </div>
+                        <ClownfishSvg className="h-24 w-36" />
+                      </motion.div>
+                      <h2
+                        id="fish-dialog-title"
+                        className="font-mono text-xs font-bold uppercase text-[#0C4A6E]"
+                      >
+                        Votre appareil fait un bruit bizarre ?
+                      </h2>
+                      <p className="mt-1 text-xs text-[#0F172A]">
+                        Sélectionnez un symptôme pour trouver le bon service :
+                      </p>
+                    </div>
 
-                {selectedDiag && (
-                  <div className="mt-3 rounded-xl border border-[#16A34A]/40 bg-[#DCFCE7]/90 p-3">
-                    <p className="font-mono text-[11px] font-bold uppercase text-[#14532D]">
-                      Orientation : {selectedDiag.category}
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-[#0F172A]">
-                      {selectedDiag.verdict}
-                    </p>
-                    <GlossButton
-                      variant="mint"
-                      size="sm"
-                      className="mt-2.5 w-full"
-                      onClick={() => handleStartFromDiag(selectedDiag.category)}
-                    >
-                      Demander un devis ({selectedDiag.category})
-                    </GlossButton>
-                  </div>
-                )}
-              </AeroWindow>
-            </motion.div>
-          </div>
+                    <div className="mt-3 space-y-2">
+                      {siteConfig.miniDiagnostics.map((item) => {
+                        const active = selectedDiagId === item.id;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedDiagId(item.id);
+                              playSound("bubble");
+                            }}
+                            className={`w-full cursor-pointer rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-all ${
+                              active
+                                ? "border-[#0077FF] bg-[#E0F2FE] text-[#0F172A] shadow-[inset_0_1px_0_white]"
+                                : "border-[#CBD5E1] bg-white text-[#334155] hover:border-[#38BDF8] hover:bg-[#F0F9FF]"
+                            }`}
+                          >
+                            {item.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {selectedDiag && (
+                      <div className="mt-3 rounded-xl border border-[#16A34A]/40 bg-[#DCFCE7]/90 p-3">
+                        <p className="font-mono text-[11px] font-bold uppercase text-[#14532D]">
+                          Orientation : {selectedDiag.category}
+                        </p>
+                        <p className="mt-1 text-xs leading-relaxed text-[#0F172A]">
+                          {selectedDiag.verdict}
+                        </p>
+                        <GlossButton
+                          variant="mint"
+                          size="sm"
+                          className="mt-2.5 w-full"
+                          onClick={() => handleStartFromDiag(selectedDiag.category)}
+                        >
+                          Demander un devis ({selectedDiag.category})
+                        </GlossButton>
+                      </div>
+                    )}
+                  </AeroWindow>
+                </motion.div>
+              </div>
+            )}
+          </AnimatePresence>,
+          portalTarget
         )}
-      </AnimatePresence>
     </section>
   );
 }

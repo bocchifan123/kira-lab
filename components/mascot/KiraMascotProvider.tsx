@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -14,10 +15,12 @@ import { useOS, type WindowAnchorId } from "@/components/os/OSProvider";
 import { useSiteContent } from "@/components/os/SiteContentProvider";
 import {
   KIRA_ANCHOR_LABELS,
+  KIRA_DIALOGUE_DECKS,
   KIRA_POSE_LABELS,
   KIRA_WHISPERS,
   type KiraEdge,
   type KiraMood,
+  type KiraPlacement,
   type KiraPose,
   type KiraState,
 } from "./kira-types";
@@ -27,7 +30,7 @@ interface KiraTarget {
   pose: KiraPose;
   mood: KiraMood;
   edge: KiraEdge;
-  whisper?: string;
+  placement: KiraPlacement;
   immediate?: boolean;
 }
 
@@ -36,6 +39,13 @@ interface KiraMascotContextValue {
   activeOnPage: boolean;
   isDesktop: boolean;
   editorOpen: boolean;
+  overlaysOpen: boolean;
+  dialogueIndex: number;
+  dialogueTotal: number;
+  currentDialogue: string;
+  sparkleNonce: number;
+  cycleDialogue: () => void;
+  triggerSparkle: () => void;
   petKira: () => void;
   dismissWhisper: () => void;
 }
@@ -56,7 +66,7 @@ export function KiraMascotProvider({
     activeProject,
     contactModalOpen,
     fishModalOpen,
-    contactFormFocused,
+    contactFocusedField,
     labWidgetTab,
     mascotEnabled,
     mascotWaveNonce,
@@ -66,16 +76,20 @@ export function KiraMascotProvider({
   const { editorOpen } = useSiteContent();
 
   const [isDesktop, setIsDesktop] = useState(false);
-  const [hasGreeted, setHasGreeted] = useState(false);
-  const [idleLabPeek, setIdleLabPeek] = useState(false);
   const [contactCelebration, setContactCelebration] = useState(false);
+  const [sparkleNonce, setSparkleNonce] = useState(0);
+  const [dialogueStep, setDialogueStep] = useState<{
+    deckKey: string;
+    index: number;
+  }>({ deckKey: "accueil", index: 0 });
 
   const [state, setState] = useState<KiraState>({
     anchorId: "hero-main",
     pose: "wave_welcome",
     mood: "welcoming",
     edge: "top-right",
-    phase: "entering",
+    placement: "right-float",
+    phase: "active",
     activityLabel: KIRA_POSE_LABELS.wave_welcome,
     windowLabel: KIRA_ANCHOR_LABELS["hero-main"],
     whisper: null,
@@ -85,17 +99,14 @@ export function KiraMascotProvider({
   });
 
   const activeOnPage = pathname === "/" && mascotEnabled;
+  const overlaysOpen =
+    contactModalOpen || fishModalOpen || activeProject !== null || editorOpen;
 
-  // Refs for clean timeout scheduling
-  const debounceTimer = useRef<number | undefined>(undefined);
-  const transitionTimer = useRef<number | undefined>(undefined);
-  const enterFinishTimer = useRef<number | undefined>(undefined);
-  const whisperTimer = useRef<number | undefined>(undefined);
+  const celebrateTimer = useRef<number | undefined>(undefined);
   const petTimer = useRef<number | undefined>(undefined);
   const waveBoostTimer = useRef<number | undefined>(undefined);
-  const celebrateTimer = useRef<number | undefined>(undefined);
-  const idleTimer = useRef<number | undefined>(undefined);
-  const greetTimer = useRef<number | undefined>(undefined);
+  const transitionTimer = useRef<number | undefined>(undefined);
+  const lastWaveNonce = useRef(0);
   const stateRef = useRef<KiraState>(state);
 
   useEffect(() => {
@@ -103,55 +114,12 @@ export function KiraMascotProvider({
   }, [state]);
 
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
+    const mq = window.matchMedia("(min-width: 1024px)");
     const sync = () => setIsDesktop(mq.matches);
     sync();
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
-
-  // Show subtle welcome whisper shortly after mount on home page
-  const showWhisper = useCallback(
-    (text: string, durationMs = 4200) => {
-      if (whisperTimer.current) window.clearTimeout(whisperTimer.current);
-      setState((prev) => ({
-        ...prev,
-        whisper: text,
-        whisperId: prev.whisperId + 1,
-      }));
-      whisperTimer.current = window.setTimeout(() => {
-        setState((prev) => ({ ...prev, whisper: null }));
-      }, durationMs);
-    },
-    []
-  );
-
-  const dismissWhisper = useCallback(() => {
-    if (whisperTimer.current) window.clearTimeout(whisperTimer.current);
-    setState((prev) => ({ ...prev, whisper: null }));
-  }, []);
-
-  // Initial welcome -> calm peek transition
-  useEffect(() => {
-    if (!activeOnPage) return;
-    const t0 = window.setTimeout(() => {
-      setState((prev) => ({ ...prev, phase: "active" }));
-      if (!hasGreeted) {
-        showWhisper(KIRA_WHISPERS.welcome, 4600);
-      }
-    }, 380);
-
-    if (!hasGreeted) {
-      greetTimer.current = window.setTimeout(() => {
-        setHasGreeted(true);
-      }, 6200);
-    }
-
-    return () => {
-      window.clearTimeout(t0);
-      if (greetTimer.current) window.clearTimeout(greetTimer.current);
-    };
-  }, [activeOnPage, hasGreeted, showWhisper]);
 
   // Listen to explicit contact submit success celebration
   useEffect(() => {
@@ -160,112 +128,28 @@ export function KiraMascotProvider({
     }
     const startTimer = window.setTimeout(() => {
       setContactCelebration(true);
-      showWhisper(KIRA_WHISPERS.contactSent, 4600);
+      setSparkleNonce((n) => n + 1);
     }, 0);
     if (celebrateTimer.current) window.clearTimeout(celebrateTimer.current);
     celebrateTimer.current = window.setTimeout(() => {
       setContactCelebration(false);
-    }, 3600);
+    }, 4000);
     return () => window.clearTimeout(startTimer);
-  }, [lastWindowEvent, showWhisper]);
+  }, [lastWindowEvent]);
 
-  // Idle exploration on desktop Hero -> visits Atelier_Bench.sim after 14s calm
-  useEffect(() => {
-    if (idleTimer.current) window.clearTimeout(idleTimer.current);
-    const resetTimer = window.setTimeout(() => {
-      setIdleLabPeek(false);
-    }, 0);
-
-    if (
-      !activeOnPage ||
-      !isDesktop ||
-      shouldReduceMotion ||
-      contactModalOpen ||
-      fishModalOpen ||
-      activeProject !== null ||
-      activeSection !== "accueil"
-    ) {
-      return () => window.clearTimeout(resetTimer);
-    }
-
-    idleTimer.current = window.setTimeout(() => {
-      setIdleLabPeek(true);
-    }, 14000);
-
-    return () => {
-      window.clearTimeout(resetTimer);
-      if (idleTimer.current) window.clearTimeout(idleTimer.current);
-    };
-  }, [
-    activeOnPage,
-    isDesktop,
-    shouldReduceMotion,
-    contactModalOpen,
-    fishModalOpen,
-    activeProject,
-    activeSection,
-    lastWindowEvent,
-  ]);
-
-  // Compute deterministic target from window priority hierarchy
+  // Deterministic choreography target per section + sub-context
   const resolveTarget = useCallback((): KiraTarget => {
     if (contactCelebration) {
       return {
-        anchorId: contactModalOpen ? "modal-contact" : "contact-main",
+        anchorId: "contact-main",
         pose: "proud_approve",
         mood: "proud",
         edge: "top-right",
+        placement: "contact-side",
         immediate: true,
       };
     }
 
-    // Priority 1: Modals
-    if (contactModalOpen) {
-      return {
-        anchorId: "modal-contact",
-        pose: contactFormFocused ? "peek_grip" : "encourage_contact",
-        mood: contactFormFocused ? "happy" : "welcoming",
-        edge: "top-right",
-        whisper: contactFormFocused ? undefined : KIRA_WHISPERS.contact,
-        immediate: true,
-      };
-    }
-
-    if (activeProject) {
-      const isMod = activeProject.category === "Modding";
-      const isMicro =
-        activeProject.category === "Micro-soudure" ||
-        activeProject.category === "BGA";
-      return {
-        anchorId: "modal-project",
-        pose: isMod
-          ? "play_console"
-          : isMicro
-            ? "inspect_loupe"
-            : "proud_approve",
-        mood: isMod ? "excited" : isMicro ? "focused" : "proud",
-        edge: "top-right",
-        whisper: isMod
-          ? KIRA_WHISPERS.projectMod
-          : isMicro
-            ? KIRA_WHISPERS.projectInspect
-            : KIRA_WHISPERS.projectProud,
-        immediate: true,
-      };
-    }
-
-    if (fishModalOpen) {
-      return {
-        anchorId: "modal-fish",
-        pose: isDesktop ? "curious_side" : "peek_grip",
-        mood: "excited",
-        edge: isDesktop ? "side-right" : "top-right",
-        whisper: KIRA_WHISPERS.fish,
-        immediate: true,
-      };
-    }
-
-    // Priority 2: Active section + sub-context
     switch (activeSection) {
       case "services": {
         if (activeServiceId === "bga-rework") {
@@ -273,9 +157,9 @@ export function KiraMascotProvider({
             anchorId: "services-main",
             pose: "inspect_bga",
             mood: "focused",
-            edge: "top-right",
-            whisper: KIRA_WHISPERS.bgaRework,
-            immediate: lastWindowEvent?.type === "service_tab",
+            edge: "top-left",
+            placement: "bottom-left-inspect",
+            immediate: true,
           };
         }
         if (activeServiceId === "data-recovery") {
@@ -283,9 +167,9 @@ export function KiraMascotProvider({
             anchorId: "services-main",
             pose: "inspect_data",
             mood: "curious",
-            edge: "top-right",
-            whisper: KIRA_WHISPERS.dataRecovery,
-            immediate: lastWindowEvent?.type === "service_tab",
+            edge: "top-left",
+            placement: "bottom-left-inspect",
+            immediate: true,
           };
         }
         if (activeServiceId === "console-mod") {
@@ -293,205 +177,140 @@ export function KiraMascotProvider({
             anchorId: "services-main",
             pose: "play_console",
             mood: "excited",
-            edge: "top-right",
-            whisper: KIRA_WHISPERS.consoleMod,
-            immediate: lastWindowEvent?.type === "service_tab",
+            edge: "top-left",
+            placement: "bottom-left-inspect",
+            immediate: true,
           };
         }
         return {
           anchorId: "services-main",
           pose: "inspect_loupe",
           mood: "focused",
-          edge: "top-right",
-          whisper: KIRA_WHISPERS.microSoudure,
-          immediate: lastWindowEvent?.type === "service_tab",
+          edge: "top-left",
+          placement: "bottom-left-inspect",
+          immediate: true,
         };
       }
 
       case "process": {
-        if (activeProcessStep === 3) {
-          return {
-            anchorId: "process-main",
-            pose: "inspect_loupe",
-            mood: "focused",
-            edge: "top-right",
-            whisper: KIRA_WHISPERS.processBench,
-            immediate: lastWindowEvent?.type === "process_step",
-          };
-        }
-        if (activeProcessStep >= 4) {
-          return {
-            anchorId: "process-main",
-            pose: "sit_perch",
-            mood: "proud",
-            edge: "top-right",
-            whisper: KIRA_WHISPERS.processDone,
-            immediate: lastWindowEvent?.type === "process_step",
-          };
-        }
         return {
           anchorId: "process-main",
-          pose: "peek_grip",
-          mood: "curious",
+          pose: "sit_perch",
+          mood:
+            activeProcessStep >= 4
+              ? "proud"
+              : activeProcessStep === 3
+                ? "focused"
+                : "curious",
           edge: "top-right",
-          whisper: KIRA_WHISPERS.processStart,
-          immediate: lastWindowEvent?.type === "process_step",
+          placement: "top-bar-peek",
+          immediate: true,
         };
       }
 
       case "galerie":
         return {
           anchorId: "gallery-main",
-          pose: "sit_perch",
-          mood: "proud",
+          pose: "proud_approve",
+          mood: activeProject ? "excited" : "proud",
           edge: "top-right",
-          whisper: KIRA_WHISPERS.gallery,
+          placement: "bottom-right-gallery",
+          immediate: true,
         };
 
       case "contact":
         return {
           anchorId: "contact-main",
-          pose: contactFormFocused ? "peek_grip" : "encourage_contact",
-          mood: contactFormFocused ? "happy" : "welcoming",
+          pose: contactFocusedField === "message" ? "inspect_loupe" : "encourage_contact",
+          mood:
+            contactFocusedField === "name"
+              ? "welcoming"
+              : contactFocusedField === "email"
+                ? "curious"
+                : contactFocusedField === "message"
+                  ? "focused"
+                  : contactFocusedField
+                    ? "happy"
+                    : "welcoming",
           edge: "top-right",
-          whisper: contactFormFocused ? undefined : KIRA_WHISPERS.contact,
-          immediate: lastWindowEvent?.type === "contact_form_focus",
+          placement: "contact-side",
+          immediate: true,
         };
 
       case "accueil":
       default: {
         if (lastWindowEvent?.type === "lab_widget_interact") {
-          const isStation = labWidgetTab === "station";
-          const whisper =
-            labWidgetTab === "station"
-              ? KIRA_WHISPERS.labStation
-              : labWidgetTab === "scope"
-                ? KIRA_WHISPERS.labScope
-                : KIRA_WHISPERS.labPcb;
           return {
             anchorId: "hero-main",
-            pose: isStation ? "inspect_bga" : "inspect_loupe",
+            pose: labWidgetTab === "station" ? "inspect_bga" : "inspect_loupe",
             mood: "curious",
             edge: "top-right",
-            whisper,
+            placement: "right-float",
             immediate: true,
-          };
-        }
-        if (idleLabPeek && isDesktop) {
-          return {
-            anchorId: "hero-main",
-            pose: "sit_perch",
-            mood: "happy",
-            edge: "top-center-right",
           };
         }
         return {
           anchorId: "hero-main",
-          pose: hasGreeted ? "peek_grip" : "wave_welcome",
-          mood: hasGreeted ? "curious" : "welcoming",
+          pose: "wave_welcome",
+          mood: "welcoming",
           edge: "top-right",
+          placement: "right-float",
+          immediate: true,
         };
       }
     }
   }, [
     contactCelebration,
-    contactModalOpen,
-    contactFormFocused,
-    activeProject,
-    fishModalOpen,
-    isDesktop,
     activeSection,
     activeServiceId,
     activeProcessStep,
+    activeProject,
+    contactFocusedField,
     labWidgetTab,
     lastWindowEvent,
-    idleLabPeek,
-    hasGreeted,
   ]);
 
-  // Apply target with smooth exit -> swap -> enter transitions
+  // Apply target smoothly when section or sub-context changes
   useEffect(() => {
     if (!activeOnPage) return;
 
     const target = resolveTarget();
-    const delay = target.immediate ? 70 : 260;
+    const delay = shouldReduceMotion ? 0 : 40;
 
-    if (debounceTimer.current) window.clearTimeout(debounceTimer.current);
-
-    debounceTimer.current = window.setTimeout(() => {
-      const current = stateRef.current;
-
-      // Skip if identical state already active
-      if (
-        current.anchorId === target.anchorId &&
-        current.pose === target.pose &&
-        current.mood === target.mood &&
-        current.edge === target.edge
-      ) {
-        return;
-      }
-
-      if (transitionTimer.current) window.clearTimeout(transitionTimer.current);
-      if (enterFinishTimer.current) window.clearTimeout(enterFinishTimer.current);
-
-      const sameAnchor = current.anchorId === target.anchorId;
-
-      if (shouldReduceMotion) {
-        setState((prev) => ({
-          ...prev,
-          anchorId: target.anchorId,
-          pose: target.pose,
-          mood: target.mood,
-          edge: target.edge,
-          phase: "active",
-          activityLabel: KIRA_POSE_LABELS[target.pose],
-          windowLabel: KIRA_ANCHOR_LABELS[target.anchorId],
-        }));
-        if (target.whisper && !sameAnchor) {
-          showWhisper(target.whisper);
-        } else if (target.whisper && target.immediate) {
-          showWhisper(target.whisper, 3600);
+    if (transitionTimer.current) window.clearTimeout(transitionTimer.current);
+    transitionTimer.current = window.setTimeout(() => {
+      setState((prev) => {
+        if (
+          prev.anchorId === target.anchorId &&
+          prev.pose === target.pose &&
+          prev.mood === target.mood &&
+          prev.placement === target.placement &&
+          !prev.isWavingBoost
+        ) {
+          return prev;
         }
-        return;
-      }
-
-      // Dip smoothly behind the frame before emerging with new pose/window
-      setState((prev) => ({ ...prev, phase: "exiting" }));
-
-      const exitMs = sameAnchor ? 180 : 340;
-      const pauseMs = sameAnchor ? 40 : 100;
-
-      transitionTimer.current = window.setTimeout(() => {
-        setState((prev) => ({
+        return {
           ...prev,
           anchorId: target.anchorId,
           pose: target.pose,
           mood: target.mood,
           edge: target.edge,
-          phase: "entering",
+          placement: target.placement,
+          phase: "active",
           isPetting: false,
           isWavingBoost: false,
           activityLabel: KIRA_POSE_LABELS[target.pose],
           windowLabel: KIRA_ANCHOR_LABELS[target.anchorId],
-        }));
-
-        if (target.whisper && (!sameAnchor || target.immediate)) {
-          showWhisper(target.whisper, 4000);
-        }
-
-        enterFinishTimer.current = window.setTimeout(() => {
-          setState((prev) => ({ ...prev, phase: "active" }));
-        }, 420);
-      }, exitMs + pauseMs);
+        };
+      });
     }, delay);
 
     return () => {
-      if (debounceTimer.current) window.clearTimeout(debounceTimer.current);
+      if (transitionTimer.current) window.clearTimeout(transitionTimer.current);
     };
-  }, [activeOnPage, resolveTarget, shouldReduceMotion, showWhisper]);
+  }, [activeOnPage, resolveTarget, shouldReduceMotion]);
 
-  // Taskbar "Coucou !" trigger
-  const lastWaveNonce = useRef(0);
+  // Top Bar "Coucou !" wave boost
   useEffect(() => {
     if (mascotWaveNonce === 0 || mascotWaveNonce === lastWaveNonce.current) {
       return;
@@ -503,6 +322,7 @@ export function KiraMascotProvider({
     const prevMood = stateRef.current.mood;
 
     const startTimer = window.setTimeout(() => {
+      setSparkleNonce((n) => n + 1);
       setState((prev) => ({
         ...prev,
         pose: "wave_welcome",
@@ -510,8 +330,9 @@ export function KiraMascotProvider({
         phase: "active",
         isWavingBoost: true,
         activityLabel: KIRA_POSE_LABELS.wave_welcome,
+        whisper: KIRA_WHISPERS.wave,
+        whisperId: prev.whisperId + 1,
       }));
-      showWhisper(KIRA_WHISPERS.wave, 3800);
     }, 0);
 
     if (waveBoostTimer.current) window.clearTimeout(waveBoostTimer.current);
@@ -521,25 +342,82 @@ export function KiraMascotProvider({
         pose: prev.isWavingBoost ? prevPose : prev.pose,
         mood: prev.isWavingBoost ? prevMood : prev.mood,
         isWavingBoost: false,
-        activityLabel: KIRA_POSE_LABELS[prev.isWavingBoost ? prevPose : prev.pose],
+        activityLabel:
+          KIRA_POSE_LABELS[prev.isWavingBoost ? prevPose : prev.pose],
       }));
     }, 2800);
 
     return () => window.clearTimeout(startTimer);
-  }, [mascotWaveNonce, pathname, showWhisper]);
+  }, [mascotWaveNonce, pathname]);
 
-  // Optional friendly click/pet reaction on Kira-Chan's head above the window
-  const petKira = useCallback(() => {
+  // Derive active JRPG dialogue deck + safe index purely from state
+  const { deckKey, deck } = useMemo(() => {
+    if (contactCelebration) {
+      return { deckKey: "celebration", deck: KIRA_DIALOGUE_DECKS.celebration };
+    }
+    if (state.isWavingBoost) {
+      return { deckKey: "wave", deck: KIRA_DIALOGUE_DECKS.wave };
+    }
+    if (activeSection === "contact" && contactFocusedField) {
+      return {
+        deckKey: `contact-${contactFocusedField}`,
+        deck: [KIRA_DIALOGUE_DECKS.contactFields[contactFocusedField]],
+      };
+    }
+    if (activeSection === "accueil" && lastWindowEvent?.type === "lab_widget_interact") {
+      const text =
+        labWidgetTab === "station"
+          ? KIRA_WHISPERS.labStation
+          : labWidgetTab === "scope"
+            ? KIRA_WHISPERS.labScope
+            : KIRA_WHISPERS.labPcb;
+      return { deckKey: `lab-${labWidgetTab}`, deck: [text, ...KIRA_DIALOGUE_DECKS.accueil.slice(0, 2)] };
+    }
+    if (activeSection === "services") {
+      return {
+        deckKey: `services-${activeServiceId}`,
+        deck: KIRA_DIALOGUE_DECKS.services[activeServiceId],
+      };
+    }
+    if (activeSection === "process") {
+      return { deckKey: "process", deck: KIRA_DIALOGUE_DECKS.process };
+    }
+    if (activeSection === "galerie") {
+      return { deckKey: "galerie", deck: KIRA_DIALOGUE_DECKS.galerie };
+    }
+    if (activeSection === "contact") {
+      return { deckKey: "contact", deck: KIRA_DIALOGUE_DECKS.contact };
+    }
+    return { deckKey: "accueil", deck: KIRA_DIALOGUE_DECKS.accueil };
+  }, [
+    contactCelebration,
+    state.isWavingBoost,
+    activeSection,
+    contactFocusedField,
+    lastWindowEvent,
+    labWidgetTab,
+    activeServiceId,
+  ]);
+
+  const dialogueIndex =
+    dialogueStep.deckKey === deckKey ? dialogueStep.index % deck.length : 0;
+  const currentDialogue = deck[dialogueIndex] ?? deck[0];
+
+  const triggerSparkle = useCallback(() => {
+    setSparkleNonce((n) => n + 1);
+  }, []);
+
+  const cycleDialogue = useCallback(() => {
     if (!activeOnPage) return;
     playSound("bubble");
-    const prevMood = stateRef.current.mood;
-    setState((prev) => ({
-      ...prev,
-      mood: "proud",
-      isPetting: true,
+    setSparkleNonce((n) => n + 1);
+    setDialogueStep((prev) => ({
+      deckKey,
+      index:
+        prev.deckKey === deckKey ? (prev.index + 1) % deck.length : deck.length > 1 ? 1 : 0,
     }));
-    showWhisper(KIRA_WHISPERS.pet, 3000);
-
+    const prevMood = stateRef.current.mood;
+    setState((prev) => ({ ...prev, mood: "proud", isPetting: true }));
     if (petTimer.current) window.clearTimeout(petTimer.current);
     petTimer.current = window.setTimeout(() => {
       setState((prev) => ({
@@ -547,21 +425,21 @@ export function KiraMascotProvider({
         mood: prev.isPetting ? prevMood : prev.mood,
         isPetting: false,
       }));
-    }, 2200);
-  }, [activeOnPage, playSound, showWhisper]);
+    }, 1500);
+  }, [activeOnPage, playSound, deckKey, deck.length]);
 
-  // Clean up all timers on unmount
+  const petKira = cycleDialogue;
+
+  const dismissWhisper = useCallback(() => {
+    setState((prev) => ({ ...prev, whisper: null }));
+  }, []);
+
   useEffect(() => {
     return () => {
-      if (debounceTimer.current) window.clearTimeout(debounceTimer.current);
-      if (transitionTimer.current) window.clearTimeout(transitionTimer.current);
-      if (enterFinishTimer.current) window.clearTimeout(enterFinishTimer.current);
-      if (whisperTimer.current) window.clearTimeout(whisperTimer.current);
+      if (celebrateTimer.current) window.clearTimeout(celebrateTimer.current);
       if (petTimer.current) window.clearTimeout(petTimer.current);
       if (waveBoostTimer.current) window.clearTimeout(waveBoostTimer.current);
-      if (celebrateTimer.current) window.clearTimeout(celebrateTimer.current);
-      if (idleTimer.current) window.clearTimeout(idleTimer.current);
-      if (greetTimer.current) window.clearTimeout(greetTimer.current);
+      if (transitionTimer.current) window.clearTimeout(transitionTimer.current);
     };
   }, []);
 
@@ -572,6 +450,13 @@ export function KiraMascotProvider({
         activeOnPage,
         isDesktop,
         editorOpen,
+        overlaysOpen,
+        dialogueIndex,
+        dialogueTotal: deck.length,
+        currentDialogue,
+        sparkleNonce,
+        cycleDialogue,
+        triggerSparkle,
         petKira,
         dismissWhisper,
       }}

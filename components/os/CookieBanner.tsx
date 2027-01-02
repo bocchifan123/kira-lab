@@ -13,11 +13,14 @@ export function CookieBanner() {
     cookieSettingsOpen,
     setCookieSettingsOpen,
     saveConsent,
+    activeSection,
   } = useOS();
 
   const [detailsOpen, setDetailsOpen] = useState(false);
 
   const isVisible = consent === "unknown" || cookieSettingsOpen;
+  const sideClass =
+    activeSection === "services" ? "right-3 sm:right-5" : "left-3 sm:left-5";
 
   return (
     <AnimatePresence>
@@ -28,7 +31,7 @@ export function CookieBanner() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 14, scale: 0.96 }}
           transition={{ duration: 0.2 }}
-          className="aero-window-sm fixed right-3 bottom-3 z-[65] w-[calc(100%-1.5rem)] max-w-md sm:right-5 md:bottom-18"
+          className={`aero-window-sm fixed bottom-14 z-[960] w-[calc(100%-1.5rem)] max-w-md ${sideClass}`}
         >
           <div className="aero-titlebar flex items-center justify-between px-3 py-1.5 text-white">
             <span className="font-mono flex items-center gap-1.5 text-[11px] font-bold">

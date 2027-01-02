@@ -15,17 +15,17 @@ export function ContactSection() {
   return (
     <section
       id="contact"
-      className="mx-auto w-full max-w-[1260px] scroll-mt-20 px-4 py-10 sm:px-6 md:scroll-mt-8"
+      className="mx-auto w-full max-w-[1060px] px-1 py-1 sm:px-2 sm:py-1.5"
     >
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-3.5 flex flex-wrap items-end justify-between gap-2">
         <div>
           <PixelBadge tone="sakura" jp={siteConfig.sections.contact.badgeJp}>
             {siteConfig.sections.contact.badge}
           </PixelBadge>
-          <h2 className="font-display mt-2.5 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl lg:text-4xl">
+          <h2 className="font-display mt-1.5 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl lg:text-[32px]">
             {siteConfig.sections.contact.title}
           </h2>
-          <p className="mt-1.5 max-w-2xl text-sm text-[#334155] sm:text-base">
+          <p className="mt-1 max-w-2xl text-xs text-[#334155] sm:text-sm">
             {siteConfig.sections.contact.subtitle}
           </p>
         </div>
@@ -39,7 +39,7 @@ export function ContactSection() {
         showMenuBar
         menuItems={["Nouveau", "Expédition", "Confidentialité"]}
         icon={<Mail className="h-4 w-4" />}
-        bodyClassName="p-5 sm:p-7"
+        bodyClassName="p-4 sm:p-5"
       >
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Info Panel */}

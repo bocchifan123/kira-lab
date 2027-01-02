@@ -7,13 +7,19 @@ import { useOS } from "@/components/os/OSProvider";
 import { useSiteContent } from "@/components/os/SiteContentProvider";
 import { KiraOrbIcon, InstagramIcon } from "@/components/ui/RetroIcons";
 
-export function Footer() {
+export function Footer({ compact = false }: { compact?: boolean }) {
   const { setCookieSettingsOpen, playSound } = useOS();
   const { content: siteConfig } = useSiteContent();
 
   return (
-    <footer className="relative z-10 mx-auto mt-6 w-full max-w-[1260px] px-4 pt-4 pb-12 sm:px-6 md:pb-24">
-      <div className="aero-window-sm p-5 sm:p-6">
+    <footer
+      className={
+        compact
+          ? "relative z-10 mx-auto mt-3 w-full max-w-[1260px] px-1 pb-2"
+          : "relative z-10 mx-auto mt-6 w-full max-w-[1260px] px-4 pt-4 pb-12 sm:px-6 md:pb-16"
+      }
+    >
+      <div className={compact ? "aero-window-sm p-3.5 sm:px-5 sm:py-3.5" : "aero-window-sm p-5 sm:p-6"}>
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
           {/* Brand summary */}
           <div>

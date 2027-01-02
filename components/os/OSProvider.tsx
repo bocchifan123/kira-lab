@@ -16,6 +16,24 @@ import type {
   ServiceId,
 } from "@/lib/site-config";
 
+export const OS_SECTIONS = [
+  "accueil",
+  "services",
+  "process",
+  "galerie",
+  "contact",
+] as const;
+
+export type SectionId = (typeof OS_SECTIONS)[number];
+
+export type ContactFocusField =
+  | "name"
+  | "email"
+  | "category"
+  | "device"
+  | "message"
+  | null;
+
 export type ConsentChoice = "unknown" | "accepted" | "rejected";
 
 export type WindowAnchorId =
@@ -53,6 +71,14 @@ export interface WindowEvent {
   ts: number;
 }
 
+function parseSectionHash(hash: string): SectionId | null {
+  const clean = hash.replace(/^#/, "").trim().toLowerCase();
+  if ((OS_SECTIONS as readonly string[]).includes(clean)) {
+    return clean as SectionId;
+  }
+  return null;
+}
+
 interface OSContextValue {
   crtEnabled: boolean;
   toggleCrt: () => void;
@@ -63,8 +89,16 @@ interface OSContextValue {
   contactDefaultCategory: ContactCategory;
   openContactModal: (category?: ContactCategory) => void;
   closeContactModal: () => void;
-  activeSection: string;
-  setActiveSection: (id: string) => void;
+  // Horizontal OS navigation
+  activeSection: SectionId;
+  activeSectionIndex: number;
+  navigationDirection: 1 | -1;
+  setActiveSection: (id: SectionId) => void;
+  goToSection: (id: SectionId) => void;
+  goToSectionIndex: (index: number) => void;
+  nextSection: () => void;
+  prevSection: () => void;
+  // Consent & preferences
   consent: ConsentChoice;
   cookieSettingsOpen: boolean;
   setCookieSettingsOpen: (open: boolean) => void;
@@ -80,6 +114,8 @@ interface OSContextValue {
   setFishModalOpen: (open: boolean) => void;
   contactFormFocused: boolean;
   setContactFormFocused: (focused: boolean) => void;
+  contactFocusedField: ContactFocusField;
+  setContactFocusedField: (field: ContactFocusField) => void;
   labWidgetTab: LabWidgetTab;
   setLabWidgetTab: (tab: LabWidgetTab) => void;
   mascotEnabled: boolean;
@@ -106,7 +142,8 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [contactDefaultCategory, setContactDefaultCategory] =
     useState<ContactCategory>("Micro-soudure");
-  const [activeSection, setActiveSection] = useState("accueil");
+  const [activeSection, setActiveSectionState] = useState<SectionId>("accueil");
+  const [navigationDirection, setNavigationDirection] = useState<1 | -1>(1);
   const [activeServiceId, setActiveServiceIdState] =
     useState<ServiceId>("micro-soudure");
   const [activeProcessStep, setActiveProcessStepState] = useState(4);
@@ -114,6 +151,8 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
     useState<GalleryProject | null>(null);
   const [fishModalOpen, setFishModalOpenState] = useState(false);
   const [contactFormFocused, setContactFormFocusedState] = useState(false);
+  const [contactFocusedField, setContactFocusedFieldState] =
+    useState<ContactFocusField>(null);
   const [labWidgetTab, setLabWidgetTabState] = useState<LabWidgetTab>("pcb");
   const [lastWindowEvent, setLastWindowEvent] = useState<WindowEvent | null>(
     null
@@ -121,6 +160,8 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
   const [consent, setConsent] = useState<ConsentChoice>("unknown");
   const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+
+  const activeSectionIndex = OS_SECTIONS.indexOf(activeSection);
 
   const emitWindowEvent = useCallback(
     (event: Omit<WindowEvent, "ts"> & { ts?: number }) => {
@@ -180,42 +221,111 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
     }
   }, [crtEnabled, soundEnabled, mascotEnabled, consent, hydrated]);
 
-  // Observe sections to highlight active shortcut in Taskbar & inform Kira-Chan
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const ids = ["accueil", "services", "process", "galerie", "contact"];
-    const elements = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-    if (elements.length === 0) return;
+  const applySectionChange = useCallback(
+    (id: SectionId, options?: { updateHash?: boolean; withSound?: boolean }) => {
+      setActiveSectionState((prev) => {
+        if (prev === id) return prev;
+        const prevIdx = OS_SECTIONS.indexOf(prev);
+        const nextIdx = OS_SECTIONS.indexOf(id);
+        setNavigationDirection(nextIdx >= prevIdx ? 1 : -1);
+        emitWindowEvent({
+          type: "section_change",
+          detail: id,
+        });
+        return id;
+      });
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        const nextId = visible[0]?.target.id;
-        if (nextId) {
-          setActiveSection((prev) => {
-            if (prev !== nextId) {
-              emitWindowEvent({
-                type: "section_change",
-                detail: nextId,
-              });
-            }
-            return nextId;
-          });
-        }
-      },
-      {
-        rootMargin: "-20% 0px -45% 0px",
-        threshold: [0.15, 0.35, 0.6],
+      if (options?.withSound && soundEnabled) {
+        playRetroSound("click");
       }
-    );
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, [pathname, emitWindowEvent]);
+      if (options?.updateHash !== false && typeof window !== "undefined") {
+        const targetHash = `#${id}`;
+        if (window.location.hash !== targetHash) {
+          window.history.replaceState(null, "", targetHash);
+        }
+      }
+    },
+    [emitWindowEvent, soundEnabled]
+  );
+
+  // Sync horizontal section with URL hash on mount and hashchange
+  useEffect(() => {
+    if (typeof window === "undefined" || pathname !== "/") return;
+
+    const initialHash = parseSectionHash(window.location.hash);
+    const syncTimer = initialHash
+      ? window.setTimeout(() => {
+          applySectionChange(initialHash, { updateHash: false });
+        }, 0)
+      : undefined;
+
+    const onHashChange = () => {
+      const next = parseSectionHash(window.location.hash);
+      if (next) {
+        applySectionChange(next, { updateHash: false });
+      }
+    };
+
+    window.addEventListener("hashchange", onHashChange);
+    return () => {
+      if (syncTimer) window.clearTimeout(syncTimer);
+      window.removeEventListener("hashchange", onHashChange);
+    };
+  }, [pathname, applySectionChange]);
+
+  const goToSection = useCallback(
+    (id: SectionId) => {
+      applySectionChange(id, { updateHash: true, withSound: true });
+    },
+    [applySectionChange]
+  );
+
+  const setActiveSection = useCallback(
+    (id: SectionId) => {
+      applySectionChange(id, { updateHash: true, withSound: false });
+    },
+    [applySectionChange]
+  );
+
+  const goToSectionIndex = useCallback(
+    (index: number) => {
+      const clamped = Math.max(0, Math.min(OS_SECTIONS.length - 1, index));
+      const targetId = OS_SECTIONS[clamped];
+      applySectionChange(targetId, { updateHash: true, withSound: true });
+    },
+    [applySectionChange]
+  );
+
+  const nextSection = useCallback(() => {
+    setActiveSectionState((prev) => {
+      const currentIdx = OS_SECTIONS.indexOf(prev);
+      if (currentIdx >= OS_SECTIONS.length - 1) return prev;
+      const targetId = OS_SECTIONS[currentIdx + 1];
+      setNavigationDirection(1);
+      emitWindowEvent({ type: "section_change", detail: targetId });
+      if (soundEnabled) playRetroSound("click");
+      if (typeof window !== "undefined") {
+        window.history.replaceState(null, "", `#${targetId}`);
+      }
+      return targetId;
+    });
+  }, [emitWindowEvent, soundEnabled]);
+
+  const prevSection = useCallback(() => {
+    setActiveSectionState((prev) => {
+      const currentIdx = OS_SECTIONS.indexOf(prev);
+      if (currentIdx <= 0) return prev;
+      const targetId = OS_SECTIONS[currentIdx - 1];
+      setNavigationDirection(-1);
+      emitWindowEvent({ type: "section_change", detail: targetId });
+      if (soundEnabled) playRetroSound("click");
+      if (typeof window !== "undefined") {
+        window.history.replaceState(null, "", `#${targetId}`);
+      }
+      return targetId;
+    });
+  }, [emitWindowEvent, soundEnabled]);
 
   const playSound = useCallback(
     (effect: SoundEffect) => {
@@ -238,7 +348,6 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
     setSoundEnabled((prev) => {
       const next = !prev;
       if (next) {
-        // Play gentle confirmation chime when enabling sound
         playRetroSound("open");
       }
       return next;
@@ -309,10 +418,26 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
   const setContactFormFocused = useCallback(
     (focused: boolean) => {
       setContactFormFocusedState(focused);
+      if (!focused) {
+        setContactFocusedFieldState(null);
+      }
       emitWindowEvent({
         type: "contact_form_focus",
         anchorId: contactModalOpen ? "modal-contact" : "contact-main",
         detail: focused ? "focused" : "blurred",
+      });
+    },
+    [contactModalOpen, emitWindowEvent]
+  );
+
+  const setContactFocusedField = useCallback(
+    (field: ContactFocusField) => {
+      setContactFocusedFieldState(field);
+      setContactFormFocusedState(field !== null);
+      emitWindowEvent({
+        type: "contact_form_focus",
+        anchorId: contactModalOpen ? "modal-contact" : "contact-main",
+        detail: field ?? "blurred",
       });
     },
     [contactModalOpen, emitWindowEvent]
@@ -389,7 +514,13 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
           openContactModal,
           closeContactModal,
           activeSection,
+          activeSectionIndex,
+          navigationDirection,
           setActiveSection,
+          goToSection,
+          goToSectionIndex,
+          nextSection,
+          prevSection,
           consent: hydrated ? consent : "accepted", // Avoid flash before hydration
           cookieSettingsOpen,
           setCookieSettingsOpen,
@@ -404,6 +535,8 @@ export function OSProvider({ children }: { children: React.ReactNode }) {
           setFishModalOpen,
           contactFormFocused,
           setContactFormFocused,
+          contactFocusedField,
+          setContactFocusedField,
           labWidgetTab,
           setLabWidgetTab,
           mascotEnabled,

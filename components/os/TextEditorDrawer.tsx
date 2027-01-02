@@ -118,7 +118,7 @@ export function TextEditorDrawer() {
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: "100%", opacity: 0.8 }}
           transition={{ type: "spring", stiffness: 320, damping: 32 }}
-          className="aero-window fixed top-16 right-2 bottom-2 z-[75] flex w-[calc(100%-1rem)] max-w-[430px] flex-col md:top-4 md:right-4 md:bottom-18"
+          className="aero-window fixed top-16 right-2 bottom-12 z-[1050] flex w-[calc(100%-1rem)] max-w-[430px] flex-col md:top-16 md:right-4 md:bottom-12"
         >
           {/* Titlebar */}
           <div className="aero-titlebar flex shrink-0 items-center justify-between gap-2 px-3 py-2 text-white">

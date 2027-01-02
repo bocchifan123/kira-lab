@@ -449,7 +449,7 @@ body {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 90;
+  z-index: 1200;
   background-image:
     repeating-linear-gradient(
       0deg,
@@ -467,6 +467,163 @@ body {
     );
 }
 
+/* =========================================================
+   TOP OS BAR — Frutiger Aero / Vista Glassmorphism Glossy
+   ========================================================= */
+.aero-top-bar {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(220, 241, 255, 0.78) 46%,
+    rgba(179, 219, 252, 0.80) 50%,
+    rgba(227, 239, 255, 0.86) 100%
+  );
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(56, 189, 248, 0.52),
+    0 8px 28px -12px rgba(30, 64, 175, 0.34),
+    0 2px 10px -4px rgba(56, 189, 248, 0.25);
+}
+
+.aero-top-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 54% 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.65) 0%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  pointer-events: none;
+}
+
+/* Glossy CD-ROM / Frutiger Aero Circular Side Navigation Arrows */
+.aero-nav-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.95) 0%, rgba(186, 230, 253, 0.72) 40%, rgba(56, 189, 248, 0.62) 72%, rgba(30, 64, 175, 0.48) 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.98),
+    inset 0 -4px 8px rgba(30, 64, 175, 0.28),
+    0 10px 26px -8px rgba(0, 119, 255, 0.45),
+    0 0 0 1px rgba(30, 64, 175, 0.22);
+  color: #0F172A;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    filter 180ms ease,
+    opacity 180ms ease;
+}
+
+.aero-nav-arrow::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 16%;
+  right: 16%;
+  height: 38%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.1));
+  pointer-events: none;
+}
+
+.aero-nav-arrow:hover:not(:disabled) {
+  transform: scale(1.08);
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 1),
+    inset 0 -4px 8px rgba(0, 119, 255, 0.25),
+    0 0 22px rgba(56, 189, 248, 0.72),
+    0 12px 28px -8px rgba(30, 64, 175, 0.5),
+    0 0 0 1.5px rgba(255, 133, 192, 0.55);
+}
+
+.aero-nav-arrow:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+/* Discrete internal scrollbar for horizontal OS slides */
+.aero-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.55) rgba(255, 255, 255, 0.25);
+}
+
+.aero-scrollbar::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.aero-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 9999px;
+}
+
+.aero-scrollbar::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(125, 211, 252, 0.8), rgba(196, 181, 253, 0.75));
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+.aero-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.95), rgba(244, 114, 182, 0.8));
+}
+
+/* Subtle Y2K dithering / print dot texture overlay */
+.aero-dither-overlay {
+  background-image: radial-gradient(rgba(30, 64, 175, 0.22) 0.75px, transparent 0.75px);
+  background-size: 4px 4px;
+}
+
+/* Holographic CD / DVD disc surface */
+.aero-holo-cd {
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at center, rgba(255, 255, 255, 0.95) 0 11%, rgba(203, 213, 225, 0.55) 11.5% 15%, transparent 15.5%),
+    conic-gradient(
+      from 18deg,
+      rgba(255, 255, 255, 0.92),
+      rgba(125, 211, 252, 0.82),
+      rgba(196, 181, 253, 0.86),
+      rgba(255, 155, 203, 0.84),
+      rgba(167, 243, 208, 0.78),
+      rgba(255, 255, 255, 0.95),
+      rgba(186, 230, 253, 0.8),
+      rgba(233, 213, 255, 0.85),
+      rgba(255, 184, 218, 0.82),
+      rgba(255, 255, 255, 0.92)
+    );
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 0 18px rgba(255, 255, 255, 0.75),
+    0 12px 30px -12px rgba(30, 64, 175, 0.28);
+}
+
+.aero-holo-cd-hole {
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.55), rgba(224, 242, 254, 0.35));
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 1px 4px rgba(30, 64, 175, 0.25);
+}
+
+/* Liquid chrome sphere */
+.aero-chrome-orb {
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 30% 24%, #FFFFFF 0%, rgba(255, 255, 255, 0.92) 12%, #E2E8F0 28%, #93C5FD 50%, #F5D0FE 72%, #38BDF8 90%, #1E40AF 100%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset -6px -8px 16px rgba(30, 64, 175, 0.28),
+    inset 4px 5px 10px rgba(255, 255, 255, 0.95),
+    0 14px 28px -12px rgba(30, 64, 175, 0.3);
+}
+
 /* Écritures verticales décoratives Japonaises */
 .jp-vertical {
   writing-mode: vertical-rl;
@@ -477,8 +634,8 @@ body {
 /* Grille perspective Y2K discrète pour le fond dynamique */
 .bg-y2k-perspective-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.34) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.34) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.44) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.44) 1px, transparent 1px);
   background-size: 46px 46px;
   transform: perspective(560px) rotateX(62deg);
   transform-origin: center bottom;
@@ -491,7 +648,7 @@ body {
 }
 
 /* =========================================================
-   ATELIER MICRO-ÉLECTRONIQUE : Signaux PCB & respiration douce
+   ATELIER MICRO-ÉLECTRONIQUE & SCÈNE Y2K : Animations GPU
    ========================================================= */
 @keyframes pcbSignalFlow {
   0% {
@@ -528,6 +685,46 @@ body {
   }
 }
 
+@keyframes slowSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes floatOrb {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+@keyframes flareTwinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.84) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18) rotate(12deg);
+  }
+}
+
+@keyframes starBurst {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(0.45) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--burst-x, 28px), var(--burst-y, -28px), 0) scale(1.25) rotate(130deg);
+  }
+}
+
 .pcb-signal-line {
   stroke-dasharray: 28 152;
   stroke-dashoffset: 180;
@@ -547,6 +744,26 @@ body {
   animation: aeroDriftSlow 18s ease-in-out infinite;
 }
 
+.aero-slow-spin {
+  animation: slowSpin 34s linear infinite;
+}
+
+.aero-slow-spin-reverse {
+  animation: slowSpin 42s linear infinite reverse;
+}
+
+.aero-float-orb {
+  animation: floatOrb 8.5s ease-in-out infinite;
+}
+
+.aero-flare-twinkle {
+  animation: flareTwinkle 4.2s ease-in-out infinite;
+}
+
+.kira-star-burst {
+  animation: starBurst 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 /* Focus accessible */
 :focus-visible {
   outline: 2.5px solid #0077FF;
@@ -562,7 +779,12 @@ body {
   .aero-progress-fill::after,
   .pcb-signal-line,
   .aero-aura-breath,
-  .aero-drift-slow {
+  .aero-drift-slow,
+  .aero-slow-spin,
+  .aero-slow-spin-reverse,
+  .aero-float-orb,
+  .aero-flare-twinkle,
+  .kira-star-burst {
     animation: none !important;
   }
   .aero-gloss-btn::after {
